@@ -25,6 +25,7 @@ export function createResponsesCall(
   const result = streamText({
     model: provider.responses(config.model),
     maxRetries: 0,
+    onError: () => { /* The caller logs only safe provider metadata. */ },
     maxOutputTokens: 4000,
     output: Output.object({ schema: analysisOutputSchema }),
     tools: { web_search: provider.tools.webSearch({}) },

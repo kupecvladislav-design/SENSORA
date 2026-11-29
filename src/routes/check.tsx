@@ -10,6 +10,7 @@ import { AnalysisText } from "@/components/analysis-text";
 import { analyzeInformation } from "@/lib/analysis.functions";
 import { analysisInputSchema, type AnalysisInput, type AnalysisReport } from "@/lib/analysis-schema";
 import mascot from "@/assets/mascot.png";
+import { isNeutralQuestion } from "@/lib/analysis-policy";
 
 export const Route = createFileRoute("/check")({
   head: () => ({ meta: [
@@ -41,6 +42,8 @@ function CheckPage() {
   const [busy, setBusy] = useState(false);
   const [report, setReport] = useState<AnalysisReport | null>(null);
   const [depth, setDepth] = useState<CheckDepth>("deep");
+  const [intent, setIntent] = useState<"auto" | "material" | "question">("auto");
+  const selectedIntent = intent === "auto" ? isNeutralQuestion(text) ? "question" : "material" : intent;
   const [submittedText, setSubmittedText] = useState("");
   const [dragging, setDragging] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -60,7 +63,7 @@ function CheckPage() {
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (busy) return;
-    const input = analysisInputSchema.safeParse({ mode, ...(mode === "text" ? { depth } : {}), content: mode === "text" ? text : mode === "link" ? url : image });
+    const input = analysisInputSchema.safeParse({ mode, ...(mode === "text" ? { depth, intent: selectedIntent } : {}), content: mode === "text" ? text : mode === "link" ? url : image });
     if (!input.success) { setError(input.error.issues[0]?.message ?? "Додай матеріал для перевірки."); return; }
     setError(""); setReport(null); setBusy(true);
     try {
@@ -99,6 +102,7 @@ function CheckPage() {
             {modes.map((item) => <Button key={item.id} id={`tab-${item.id}`} aria-controls="analysis-input" role="tab" aria-selected={mode === item.id} type="button" variant="ghost" disabled={busy} onClick={() => { setMode(item.id); setError(""); setReport(null); }} className={`h-11 flex-1 rounded-none border-b-2 px-2 text-xs hover:bg-secondary hover:text-primary sm:flex-none sm:px-5 sm:text-sm ${mode === item.id ? "border-primary text-primary" : "border-transparent text-muted-foreground"}`}><item.icon />{item.title}</Button>)}
           </div>
           <div id="analysis-input" role="tabpanel" aria-labelledby={`tab-${mode}`} className="pt-4">
+            {mode === "text" && <fieldset disabled={busy} className="mb-3 flex flex-wrap gap-4 text-sm"><legend className="mb-2 text-xs font-semibold text-muted-foreground">Що перевіряємо?</legend>{([["material", "Оригінальний матеріал"], ["question", "Запитання про факт"]] as const).map(([value, label]) => <label key={value} className="flex items-center gap-2"><input type="radio" name="input-intent" checked={selectedIntent === value} onChange={() => setIntent(value)} />{label}</label>)}</fieldset>}
             {mode === "text" && <><label htmlFor="check-text" className="sr-only">Текст для перевірки</label><textarea id="check-text" value={text} onChange={(event) => setText(event.target.value)} disabled={busy} maxLength={12000} placeholder="Встав текст, який хочеш перевірити…" className="min-h-28 w-full resize-y rounded-2xl border border-input bg-background/80 p-4 text-sm leading-relaxed outline-none focus:ring-2 focus:ring-ring disabled:opacity-60" /><p className="mt-1 text-right text-xs text-muted-foreground">{text.length.toLocaleString("uk-UA")} / 12 000</p></>}
             {mode === "link" && <><label htmlFor="check-url" className="sr-only">Посилання на статтю</label><input id="check-url" type="url" value={url} onChange={(event) => setUrl(event.target.value)} disabled={busy} placeholder="https://…" className="h-14 w-full rounded-2xl border border-input bg-background/80 px-4 text-sm outline-none focus:ring-2 focus:ring-ring" /></>}
             {mode === "image" && <div onDragOver={(event) => { event.preventDefault(); if (!busy) setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={(event) => { event.preventDefault(); setDragging(false); if (!busy) void selectFile(event.dataTransfer.files[0]); }} className={`flex min-h-32 items-center justify-center rounded-2xl border border-dashed p-4 ${dragging ? "border-primary bg-secondary" : "border-input bg-background/60"}`}>
@@ -120,11 +124,12 @@ function CheckPage() {
           : report ? <div>
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4"><h2 className="font-display text-2xl font-bold">Результат перевірки</h2><span className={`inline-flex items-center gap-2 rounded-full px-3 py-2 text-xs font-bold ${report.verdict === "supported" ? "bg-positive-soft text-positive-foreground" : report.verdict === "false" ? "bg-destructive-soft text-destructive" : "bg-secondary text-primary"}`}>{report.verdict === "supported" ? <Check className="h-4 w-4" /> : <CircleAlert className="h-4 w-4" />}{verdicts[report.verdict]}</span></div>
             <div className="grid gap-8 py-7 md:grid-cols-[220px_1fr]">
-              <div><p className="text-sm font-semibold text-muted-foreground">Маніпулятивні ознаки</p><p className="my-3 font-display text-5xl font-bold text-primary">{report.risk === null ? "—" : `${report.risk}%`}</p>{report.risk !== null && <progress aria-label="Індикатор маніпулятивності" className="analysis-progress" value={report.risk} max={100} />}<p className="mt-3 text-xs leading-relaxed text-muted-foreground">Орієнтовна оцінка AI, не ймовірність правди. Висновок може бути помилковим.</p></div>
+              <div><p className="text-sm font-semibold text-muted-foreground">Маніпулятивні ознаки</p><p className="my-3 font-display text-5xl font-bold text-primary">{report.risk === null ? "—" : `${report.risk}%`}</p>{report.risk !== null && <progress aria-label="Індикатор маніпулятивності" className="analysis-progress" value={report.risk} max={100} />}<p className="mt-3 text-xs leading-relaxed text-muted-foreground">{report.riskExplanation ?? "Орієнтовна оцінка AI, не ймовірність правди. Висновок може бути помилковим."}</p></div>
               <div><div className="text-base leading-relaxed"><AnalysisText>{report.summary}</AnalysisText></div><div className="mt-5 space-y-4">{report.findings.map((finding, index) => <div key={index} className="border-l-2 border-primary/30 pl-4"><h3 className="text-sm font-bold">{finding.title}</h3><div className="mt-1 text-sm leading-relaxed text-muted-foreground"><AnalysisText>{finding.explanation}</AnalysisText></div></div>)}</div></div>
             </div>
             <div className="border-y border-border py-5"><h3 className="flex items-center gap-2 text-sm font-bold"><ShieldCheck className="h-4 w-4 text-primary" />Що варто зробити</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{report.recommendation}</p></div>
             <div className="pt-5"><h3 className="text-sm font-bold">Знайдені джерела (не всі є доказами)</h3>{report.sources.length ? <ul className="mt-3 grid gap-3 sm:grid-cols-2">{report.sources.map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer" className="flex items-start gap-2 break-words text-sm text-primary underline-offset-4 hover:underline"><Link2 className="mt-0.5 h-4 w-4 shrink-0" />{source.title}</a></li>)}</ul> : <p className="mt-2 text-sm text-muted-foreground">Немає доступних посилань на джерела. Цей результат не є незалежним підтвердженням фактів.</p>}</div>
+            {report.execution && <section aria-label="Виконання аналізу" className="mt-5 border-y border-border py-4"><h3 className="text-sm font-bold">Про цю перевірку</h3><dl className="mt-3 flex flex-wrap gap-x-6 gap-y-3 text-xs text-muted-foreground"><div><dt>Режим</dt><dd className="mt-1 font-semibold text-foreground">{report.execution.mode === "quick" ? "Швидкий" : "Глибокий"}</dd></div><div><dt>Використані AI та пошук</dt><dd className="mt-1 font-semibold text-foreground">{report.execution.providers.join(" → ") || "—"}</dd></div><div><dt>Резервний режим</dt><dd className="mt-1 font-semibold text-foreground">{report.execution.fallback ? "Так" : "Ні"}</dd></div><div><dt>Тривалість</dt><dd className="mt-1 font-semibold text-foreground">{(report.execution.durationMs / 1000).toFixed(1)} с</dd></div><div><dt>Пошук джерел</dt><dd className="mt-1 font-semibold text-foreground">{report.execution.sourceSearch === "completed" ? "Виконано" : report.execution.sourceSearch === "failed" ? "Не вдалося" : "Не виконувався"}</dd></div></dl></section>}
             <ReportTools report={report} original={submittedText} />
           </div>
           : <div className="flex flex-col items-center justify-center gap-3 border-y border-border py-10 text-center"><Search className="h-8 w-8 text-primary/60" /><h2 className="font-display text-xl font-bold">Що перевіримо сьогодні?</h2><p className="max-w-lg text-sm text-muted-foreground">Не все, що звучить переконливо, є правдою.</p></div>}

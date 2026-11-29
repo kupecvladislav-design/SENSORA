@@ -33,3 +33,6 @@ use the editor.
 - Validate analysis inputs in a shared schema; keep gateway calls and prompts in server-only helpers and return only reports and provider-issued source URLs, because uploads and credentials must not leak into browser bundles.
 - Analysis is public, user-initiated and ephemeral; do not persist submissions or add accounts without a separate request.
 - Render report text through a safe Markdown renderer so provider citations are clickable rather than exposed Markdown syntax.
+- Keep AI orchestration, bounded provider fallbacks and content-free telemetry in server-only helpers; RPC modules only validate and dispatch so private inputs and provider credentials stay server-side.
+- Apply the shared input-intent risk policy to every successful analysis path so question-only submissions cannot acquire a manipulation score.
+- Use bounded per-isolate budgets for public AI requests; these are best-effort and must not be described as globally enforced limits.

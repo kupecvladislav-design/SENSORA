@@ -51,7 +51,7 @@ export async function explainReport(data: { question: string; context: string })
     { provider: "Lovable AI", run: async signal => {
       const started = Date.now();
       try {
-        const result = await generateResponse({ model: "openai/gpt-6-astra", instructions: SYSTEM, input: [{ role: "user", content: text }], store: false, max_output_tokens: 1000, reasoning: { effort: "low" } }, { signal, maxRetries: 0 });
+        const result = await generateResponse({ model: "openai/gpt-6-astra", instructions: SYSTEM, input: [{ role: "user", content: text }], max_output_tokens: 1000, reasoning: { effort: "low" } }, { signal, maxRetries: 0 });
         logAI("Lovable AI", "openai/gpt-6-astra", started, 200, "none");
         return result.output.flatMap(item => item.type === "message" ? item.content.flatMap(part => part.type === "output_text" ? [part.text] : []) : []).join("") || null;
       } catch (error) {
