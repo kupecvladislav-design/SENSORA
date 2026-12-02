@@ -1,3 +1,4 @@
+import { ScoreRing } from "@/components/sensora-score-ring";
 import { ToolsNav, DepthPicker, ReportTools } from "@/components/factguard-tools";
 import type { CheckDepth } from "@/lib/factguard-evidence";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -13,14 +14,16 @@ import mascot from "@/assets/mascot.png";
 import { isNeutralQuestion } from "@/lib/analysis-policy";
 
 export const Route = createFileRoute("/check")({
-  head: () => ({ meta: [
-    { title: "Перевірка інформації — FactGuard" },
-    { name: "description", content: "Перевір тексти, посилання й зображення з FactGuard: AI-аналіз тверджень, ознак маніпуляції та доступних джерел." },
-    { property: "og:title", content: "FactGuard — перевірка інформації" },
-    { property: "og:description", content: "Додай матеріал та отримай оцінку, пояснення й джерела." },
-    { property: "og:type", content: "website" },
-    { name: "twitter:card", content: "summary_large_image" },
-  ] }),
+  head: () => ({
+    meta: [
+      { title: "Перевірка інформації — Sensora" },
+      { name: "description", content: "Перевір тексти, посилання й зображення з Sensora: AI-аналіз тверджень, ознак маніпуляції та доступних джерел." },
+      { property: "og:title", content: "Sensora — перевірка інформації" },
+      { property: "og:description", content: "Додай матеріал та отримай оцінку, пояснення й джерела." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ]
+  }),
   component: CheckPage,
 });
 
@@ -79,7 +82,7 @@ function CheckPage() {
 
   return <div className="min-h-screen bg-page font-sans text-foreground">
     <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5 sm:py-6">
-      <Link to="/" className="flex shrink-0 items-center gap-2 font-display text-lg font-bold sm:text-xl"><img src={mascot} alt="" width={40} height={40} className="h-10 w-10" />FactGuard</Link>
+      <Link to="/" className="flex shrink-0 items-center gap-2 font-display text-lg font-bold sm:text-xl"><img src={mascot} alt="" width={40} height={40} className="h-10 w-10" />Sensora</Link>
       <nav className="flex items-center gap-5 text-sm font-semibold">
         <Link to="/check" className="hidden border-b-2 border-primary py-2 text-primary sm:block">Перевірити</Link>
         <ThemeToggle /><Button asChild variant="outline" className="glass rounded-full"><Link to="/"><ArrowLeft /> <span className="hidden sm:inline">Про проєкт</span><span className="sm:hidden">Назад</span></Link></Button>
@@ -91,10 +94,10 @@ function CheckPage() {
       <section className="relative pb-6 pt-7 sm:pt-10">
         <div className="relative z-10 max-w-2xl">
           <span className="inline-flex items-center gap-2 rounded-full bg-positive-soft px-4 py-2 text-xs font-semibold text-positive-foreground"><Sparkles className="h-4 w-4" /> Більше фактів — менше маніпуляцій</span>
-          <h1 className="mt-5 max-w-xl font-display text-3xl font-bold leading-snug sm:text-4xl lg:text-5xl">FactGuard —<br />перевіряй, перш ніж <span className="text-gradient">поширити</span></h1>
+          <h1 className="mt-5 max-w-xl font-display text-3xl font-bold leading-snug sm:text-4xl lg:text-5xl">Sensora —<br />перевіряй, перш ніж <span className="text-gradient">поширити</span></h1>
           <p className="mt-4 max-w-lg text-base leading-relaxed text-muted-foreground">Новина, допис чи підозріле фото? Відділи факти від маніпуляцій.</p>
         </div>
-        <img src={mascot} alt="Маскот FactGuard зі щитом" width={1024} height={1024} className="animate-floaty absolute right-0 top-1 hidden w-[34%] max-w-sm lg:block" />
+        <img src={mascot} alt="Маскот Sensora зі щитом" width={1024} height={1024} className="animate-floaty absolute right-0 top-1 hidden w-[34%] max-w-sm lg:block" />
 
         <form onSubmit={submit} className="glass relative z-10 mt-7 max-w-3xl overflow-hidden rounded-3xl p-3 sm:p-4">
           <DepthPicker value={mode === "text" ? depth : "deep"} onChange={setDepth} disabled={busy} textMode={mode === "text"} />
@@ -132,10 +135,10 @@ function CheckPage() {
             {report.execution && <section aria-label="Виконання аналізу" className="mt-5 border-y border-border py-4"><h3 className="text-sm font-bold">Про цю перевірку</h3><dl className="mt-3 flex flex-wrap gap-x-6 gap-y-3 text-xs text-muted-foreground"><div><dt>Режим</dt><dd className="mt-1 font-semibold text-foreground">{report.execution.mode === "quick" ? "Швидкий" : "Глибокий"}</dd></div><div><dt>Використані AI та пошук</dt><dd className="mt-1 font-semibold text-foreground">{report.execution.providers.join(" → ") || "—"}</dd></div><div><dt>Резервний режим</dt><dd className="mt-1 font-semibold text-foreground">{report.execution.fallback ? "Так" : "Ні"}</dd></div><div><dt>Тривалість</dt><dd className="mt-1 font-semibold text-foreground">{(report.execution.durationMs / 1000).toFixed(1)} с</dd></div><div><dt>Пошук джерел</dt><dd className="mt-1 font-semibold text-foreground">{report.execution.sourceSearch === "completed" ? "Виконано" : report.execution.sourceSearch === "failed" ? "Не вдалося" : "Не виконувався"}</dd></div></dl></section>}
             <ReportTools report={report} original={submittedText} />
           </div>
-          : <div className="flex flex-col items-center justify-center gap-3 border-y border-border py-10 text-center"><Search className="h-8 w-8 text-primary/60" /><h2 className="font-display text-xl font-bold">Що перевіримо сьогодні?</h2><p className="max-w-lg text-sm text-muted-foreground">Не все, що звучить переконливо, є правдою.</p></div>}
+            : <div className="flex flex-col items-center justify-center gap-3 border-y border-border py-10 text-center"><Search className="h-8 w-8 text-primary/60" /><h2 className="font-display text-xl font-bold">Що перевіримо сьогодні?</h2><p className="max-w-lg text-sm text-muted-foreground">Не все, що звучить переконливо, є правдою.</p></div>}
       </section>
       <p className="pt-6 text-center text-xs leading-relaxed text-muted-foreground">AI допомагає критично оцінити матеріал, але не замінює перевірку першоджерел.</p>
     </main>
-    <footer className="border-t border-border"><div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-5 text-xs text-muted-foreground"><span className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-primary" />FactGuard · Разом за правдиву інформацію</span><Link to="/" className="hover:text-primary">Про проєкт <span aria-hidden="true">↗</span></Link></div></footer>
+    <footer className="border-t border-border"><div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-5 text-xs text-muted-foreground"><span className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-primary" />Sensora · Разом за правдиву інформацію</span><Link to="/" className="hover:text-primary">Про проєкт <span aria-hidden="true">↗</span></Link></div></footer>
   </div>;
 }

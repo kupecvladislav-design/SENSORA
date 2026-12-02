@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { normalizeEvidence, aggregateVerdict, preliminaryClaims, textSegments } from "../lib/factguard-evidence";
 const src = [{ title: "Example", url: "https://example.com", content: "A literal excerpt from the retrieved source." }];
-describe("FactGuard evidence", () => {
+describe("Sensora evidence", () => {
   it("rejects invented excerpts and out-of-range source indices", () => {
     const r = normalizeEvidence({ claims: [{ claim: "Claim", quote: "Claim", verdict: "supported", explanation: "Test", evidence: [{ sourceIndex: 1, excerpt: "An invented excerpt." }, { sourceIndex: 2, excerpt: src[0]?.content }] }] }, "Claim", src);
     expect(r.claims?.[0]?.verdict).toBe("unverified"); expect(r.claims?.[0]?.evidence).toEqual([]);
