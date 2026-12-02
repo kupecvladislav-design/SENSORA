@@ -8,7 +8,7 @@ import type { AnalysisReport } from "@/lib/analysis-schema";
 
 const colors: Record<FactVerdict | "signal", string> = { supported: "bg-emerald-500/20 text-foreground", false: "bg-red-500/20 text-foreground", mixed: "bg-orange-500/20 text-foreground", unverified: "bg-slate-500/20 text-foreground", signal: "bg-amber-400/30 text-foreground" };
 export function ToolsNav() {
-  return <nav aria-label="Інструменти FactGuard" className="my-5 flex flex-wrap gap-2 text-sm">
+  return <nav aria-label="Інструменти Sensora" className="my-5 flex flex-wrap gap-2 text-sm">
     {[ ["/check", "Перевірка"], ["/fact-library", "Бібліотека фактів"], ["/learn", "Тренажер"], ["/history", "Історія"] ].map(([url, title]) => <a key={url} href={url} className="rounded-full border border-border bg-background/70 px-4 py-2 font-medium hover:border-primary hover:text-primary">{title}</a>)}
   </nav>;
 }

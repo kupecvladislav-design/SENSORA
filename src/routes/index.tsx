@@ -8,9 +8,9 @@ import { ThemeToggle } from "@/components/theme-toggle";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "FactGuard — перевіряй інформацію, а не вір на слово" },
-      { name: "description", content: "FactGuard — AI-платформа, що аналізує тексти, посилання та зображення на ознаки фейків, маніпуляцій і пропаганди." },
-      { property: "og:title", content: "FactGuard — AI-перевірка інформації" },
+      { title: "Sensora — перевіряй інформацію, а не вір на слово" },
+      { name: "description", content: "Sensora — AI-платформа, що аналізує тексти, посилання та зображення на ознаки фейків, маніпуляцій і пропаганди." },
+      { property: "og:title", content: "Sensora — AI-перевірка інформації" },
       { property: "og:description", content: "Дізнайся, чи правдива інформація і наскільки вона маніпулятивна." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -42,7 +42,7 @@ function Index() {
     <div className="min-h-screen bg-page font-sans text-foreground">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-6">
         <a href="#" className="flex items-center gap-2 font-display text-xl font-bold">
-          <img src={mascot} alt="" width={40} height={40} className="h-10 w-10" /> FactGuard
+          <img src={mascot} alt="" width={40} height={40} className="h-10 w-10" /> Sensora
         </a>
         <nav className="hidden gap-8 text-sm font-medium md:flex">
           <a href="#about" className="hover:text-primary">Про проєкт</a>
@@ -57,7 +57,7 @@ function Index() {
         <section className="grid items-center gap-8 py-10 lg:grid-cols-[1.1fr_1fr]">
           <div>
             <span className="glass inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm"><Sparkles className="h-4 w-4 text-primary" /> AI-платформа для перевірки інформації</span>
-            <h1 className="mt-6 font-display text-4xl font-bold leading-tight md:text-6xl">FactGuard — перевіряй інформацію, а не вір <span className="text-gradient italic">на слово</span></h1>
+            <h1 className="mt-6 font-display text-4xl font-bold leading-tight md:text-6xl">Sensora — перевіряй інформацію, а не вір <span className="text-gradient italic">на слово</span></h1>
             <p className="mt-6 max-w-lg text-lg text-muted-foreground">Ми створюємо сервіс, який обробляє новини, тексти та зображення і показує: це фейк чи правда, та наскільки матеріал маніпулятивний.</p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <a href="#about" className="bg-cta inline-flex items-center gap-2 rounded-full px-7 py-3.5 font-semibold text-primary-foreground shadow-soft transition hover:scale-[1.03]"><Search className="h-5 w-5" /> Дізнатися про проєкт <ArrowRight className="h-4 w-4" /></a>
@@ -66,20 +66,24 @@ function Index() {
           </div>
           <div className="relative mx-auto w-full max-w-md">
             <div className="absolute inset-8 rounded-full bg-primary/20 blur-3xl" />
-            <img src={mascot} alt="Маскот FactGuard зі щитом" width={1024} height={1024} className="animate-floaty relative w-full" />
+            <img src={mascot} alt="Маскот Sensora зі щитом" width={1024} height={1024} className="animate-floaty relative w-full" />
           </div>
         </section>
 
         <section id="about" className="py-14">
           <h2 className="font-display text-3xl font-bold md:text-4xl">Що ми <span className="text-gradient">перевіряємо</span></h2>
-          <p className="mt-3 max-w-2xl text-muted-foreground">Дезінформація поширюється швидше за правду. FactGuard допоможе зупинитися й подумати перед тим, як повірити чи поширити.</p>
+          <p className="mt-3 max-w-2xl text-muted-foreground">Дезінформація поширюється швидше за правду. Sensora допоможе зупинитися й подумати перед тим, як повірити чи поширити.</p>
           <div className="mt-8 grid gap-5 md:grid-cols-3">
             {what.map((w) => (
-              <div key={w.t} className="glass rounded-3xl p-7 transition hover:-translate-y-1">
+              <Link
+                key={w.t}
+                to="/check"
+                className="glass block cursor-pointer rounded-3xl p-7 transition-all duration-300 hover:-translate-y-2 hover:border-primary hover:shadow-lg"
+              >
                 <span className="grid h-14 w-14 place-items-center rounded-2xl bg-secondary text-primary"><w.icon className="h-6 w-6" /></span>
                 <h3 className="mt-5 font-display text-xl font-bold">{w.t}</h3>
                 <p className="mt-2 text-sm text-muted-foreground">{w.d}</p>
-              </div>
+              </Link>
             ))}
           </div>
         </section>
@@ -102,7 +106,7 @@ function Index() {
             </div>
             <div>
               <p className="flex items-center gap-2 font-bold"><BrainCircuit className="h-5 w-5 text-primary" /> Приклад результату</p>
-              <p className="mt-2 text-muted-foreground">«У тексті виявлено емоційний тиск, відсутність першоджерел і узагальнення. Ймовірність маніпуляції — висока». Саме так виглядатиме пояснення FactGuard.</p>
+              <p className="mt-2 text-muted-foreground">«У тексті виявлено емоційний тиск, відсутність першоджерел і узагальнення. Ймовірність маніпуляції — висока». Саме так виглядатиме пояснення Sensora.</p>
             </div>
           </div>
         </section>
@@ -128,7 +132,7 @@ function Index() {
             <h2 className="font-display text-3xl font-bold md:text-4xl">Час перевірити, а не повірити</h2>
             <p className="mx-auto mt-4 max-w-xl opacity-90">Маєш підозрілу новину, пост чи фото? Дізнайся, що за ними стоїть.</p>
             <Button asChild className="mt-8 h-auto rounded-full bg-background px-7 py-3.5 font-semibold text-primary hover:bg-secondary">
-              <Link to="/check"><Search className="h-5 w-5" /> Затестити FactGuard <ArrowRight className="h-4 w-4" /></Link>
+              <Link to="/check"><Search className="h-5 w-5" /> Затестити Sensora <ArrowRight className="h-4 w-4" /></Link>
             </Button>
           </div>
         </section>
