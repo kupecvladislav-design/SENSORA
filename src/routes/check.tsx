@@ -1,4 +1,4 @@
-import { ScoreRing } from "@/components/sensora-score-ring";
+import { SensoraResultStats } from "@/components/sensora-result-stats";
 import { ToolsNav, DepthPicker, ReportTools } from "@/components/factguard-tools";
 import type { CheckDepth } from "@/lib/factguard-evidence";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -423,43 +423,7 @@ function CheckPage() {
                 </span>
               </div>
               <div className="grid gap-8 py-7 md:grid-cols-[220px_1fr]">
-                <div className="flex flex-col items-center gap-4">
-                  <ScoreRing
-                    title="Маніпулятивні ознаки"
-                    value={report.risk}
-                    color="#8b75f5"
-                    description={
-                      report.riskExplanation ??
-                      "Зазначена оцінка відображає наявність маніпулятивних ознак у тексті, виявлених штучним інтелектом під час аналізу, а не достовірно встановлений рівень маніпулятивності новини."
-                    }
-                  />
-
-                  <div className="w-full border-t border-border" />
-
-                  <ScoreRing
-                    title="Достовірність інформації"
-                    value={
-                      report.depth !== "quick" &&
-                      !report.execution?.fallback &&
-                      report.execution?.mode !== "quick" &&
-                      report.claims?.some(
-                        (claim) =>
-                          claim.evidence.length > 0 &&
-                          (claim.verdict === "supported" || claim.verdict === "false"),
-                      )
-                        ? Math.round(
-                            (report.claims.filter(
-                              (claim) => claim.verdict === "supported" && claim.evidence.length > 0,
-                            ).length /
-                              report.claims.length) *
-                              100,
-                          )
-                        : null
-                    }
-                    color="#22b985"
-                    description="Частка підтверджених тверджень за результатами аналізу доказів. Не є гарантованою ймовірністю правдивості інформації."
-                  />
-                </div>
+                <SensoraResultStats report={report} />
 
                 <div>
                   <div className="text-base leading-relaxed">
