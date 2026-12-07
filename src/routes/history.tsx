@@ -1,3 +1,4 @@
+import { createPageMeta } from "@/lib/site-meta";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { FactGuardPage } from "@/components/factguard-page";
@@ -6,16 +7,7 @@ import { Button } from "@/components/ui/button";
 import { clearHistory, readHistory, removeReport, type SavedReport } from "@/lib/factguard-history";
 import { verdictLabel } from "@/lib/factguard-evidence";
 export const Route = createFileRoute("/history")({
-  head: () => ({
-    meta: [
-      { title: "Історія — SENSORA" },
-      { name: "description", content: "Добровільно збережені звіти SENSORA на цьому пристрої." },
-      { property: "og:title", content: "Історія перевірок — SENSORA" },
-      { property: "og:description", content: "Перегляд збережених звітів та експорт перевірок." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () => createPageMeta("/history", "Історія перевірок — SENSORA", "Переглядай збережені звіти SENSORA та експортуй результати перевірок на цьому пристрої."),
   component: HistoryPage,
 });
 function HistoryPage() {

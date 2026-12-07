@@ -1,24 +1,10 @@
+import { createPageMeta } from "@/lib/site-meta";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { FactGuardPage } from "@/components/factguard-page";
 import { library } from "@/lib/factguard-learning";
 export const Route = createFileRoute("/fact-library")({
-  head: () => ({
-    meta: [
-      { title: "Бібліотека фактів — SENSORA" },
-      {
-        name: "description",
-        content: "Приклади перевірок сторонніх фактчекерів з першоджерелами.",
-      },
-      { property: "og:title", content: "Бібліотека фактів — SENSORA" },
-      {
-        property: "og:description",
-        content: "Знаходь розібрані твердження за темами та джерелами.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () => createPageMeta("/fact-library", "Бібліотека фактів — SENSORA", "Приклади перевірок фактчекерів із посиланнями на першоджерела. Переглядай розібрані твердження за темами."),
   component: LibraryPage,
 });
 function LibraryPage() {

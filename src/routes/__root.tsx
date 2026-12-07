@@ -84,11 +84,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "SENSORA" },
       { name: "description", content: "Цифровий захист від дезінформації" },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "SENSORA" },
-      { property: "og:description", content: "Цифровий захист від дезінформації" },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
