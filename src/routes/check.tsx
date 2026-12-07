@@ -1,3 +1,4 @@
+import { createPageMeta } from "@/lib/site-meta";
 import { SensoraResultStats } from "@/components/sensora-result-stats";
 import { ToolsNav, DepthPicker, ReportTools } from "@/components/factguard-tools";
 import type { CheckDepth } from "@/lib/factguard-evidence";
@@ -42,23 +43,7 @@ export const Route = createFileRoute("/check")({
 
     return {};
   },
-  head: () => ({
-    meta: [
-      { title: "Перевірка інформації — SENSORA" },
-      {
-        name: "description",
-        content:
-          "Перевір тексти, посилання й зображення з SENSORA: AI-аналіз тверджень, ознак маніпуляції та доступних джерел.",
-      },
-      { property: "og:title", content: "SENSORA — перевірка інформації" },
-      {
-        property: "og:description",
-        content: "Додай матеріал та отримай оцінку, пояснення й джерела.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () => createPageMeta("/check", "Перевірка інформації — SENSORA", "Перевір тексти, посилання та зображення із SENSORA: отримай аналіз тверджень, ознак маніпуляцій і доступних джерел."),
   component: CheckPage,
 });
 

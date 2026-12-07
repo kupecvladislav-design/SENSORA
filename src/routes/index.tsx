@@ -1,3 +1,4 @@
+import { createPageMeta } from "@/lib/site-meta";
 import { ToolsNav } from "@/components/factguard-tools";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
@@ -20,23 +21,7 @@ import mascot from "@/assets/mascot.png";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "SENSORA — перевіряй інформацію, а не вір на слово" },
-      {
-        name: "description",
-        content:
-          "SENSORA — AI-платформа, що аналізує тексти, посилання та зображення на ознаки фейків, маніпуляцій і пропаганди.",
-      },
-      { property: "og:title", content: "SENSORA — AI-перевірка інформації" },
-      {
-        property: "og:description",
-        content: "Дізнайся, чи правдива інформація і наскільки вона маніпулятивна.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () => createPageMeta("/", "SENSORA — перевіряй інформацію, а не вір на слово", "Перевіряй тексти, посилання та зображення на ознаки фейків і маніпуляцій. SENSORA допомагає довіряти фактам."),
   component: Index,
 });
 

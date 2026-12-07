@@ -4,7 +4,7 @@
 
 This project was built with [Lovable](https://lovable.dev).
 
-**Live app**: https://fact-signal-finder.lovable.app
+**Live app**: https://www.sensora-ai.pp.ua/
 
 ## Build with Lovable
 
