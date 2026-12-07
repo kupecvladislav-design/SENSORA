@@ -1,7 +1,10 @@
 import { analysisOutputSchema, normalizeRisk } from "../analysis-schema";
 import type { AnalysisInput, AnalysisReport } from "../analysis-schema";
 import { normalizeEvidence, aggregateVerdict } from "../factguard-evidence";
+import { reviewSources } from "../source-review";
 import type { SearchSource } from "./tavily.server";
+
+const SOURCE_REVIEW_GUIDANCE = `Review every supplied source by its title, URL, and retrieved content. Return sourceReview entries using the exact original URL; classify relevance as context or irrelevant, and choose context when uncertain. Never infer direct evidence from keyword overlap; direct evidence comes only from validated claim-linked excerpts. Classify type as news, official, scientific, fact_check, or other. Type describes the publisher/material, not trustworthiness.`;
 
 export async function analyzeWithOpenRouter(
   input: AnalysisInput,
@@ -73,7 +76,7 @@ export async function analyzeWithOpenRouter(
       body: JSON.stringify({
         model,
         messages: [
-          { role: "system", content: system },
+          { role: "system", content: `${system}\n\n${SOURCE_REVIEW_GUIDANCE}` },
           { role: "user", content: material },
         ],
         temperature: 0.1,
@@ -106,13 +109,14 @@ export async function analyzeWithOpenRouter(
     );
 
     const claims = extras.claims ?? [];
+    const { sourceReview, ...reportData } = parsed.data;
 
     const verdict = usableSources.length && claims.length ? aggregateVerdict(claims) : "unverified";
 
     const downgraded = verdict !== parsed.data.verdict || usableSources.length === 0;
 
     return {
-      ...parsed.data,
+      ...reportData,
       ...extras,
       claims,
       verdict,
@@ -124,10 +128,11 @@ export async function analyzeWithOpenRouter(
           }
         : {}),
       risk: normalizeRisk(parsed.data.risk),
-      sources: usableSources.map(({ title, url }) => ({
-        title,
-        url,
-      })),
+      sources: reviewSources(
+        usableSources.map(({ title, url }) => ({ title, url })),
+        sourceReview,
+        claims.flatMap((claim) => claim.evidence.map((evidence) => evidence.url)),
+      ),
       note: "Резервний аналіз через OpenRouter.",
     };
   } catch {

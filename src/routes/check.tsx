@@ -45,7 +45,12 @@ export const Route = createFileRoute("/check")({
 
     return {};
   },
-  head: () => createPageMeta("/check", "Перевірка інформації — SENSORA", "Перевір тексти, посилання та зображення із SENSORA: отримай аналіз тверджень, ознак маніпуляцій і доступних джерел."),
+  head: () =>
+    createPageMeta(
+      "/check",
+      "Перевірка інформації — SENSORA",
+      "Перевір тексти, посилання та зображення із SENSORA: отримай аналіз тверджень, ознак маніпуляцій і доступних джерел.",
+    ),
   component: CheckPage,
 });
 
@@ -95,7 +100,9 @@ function SourceList({ sources }: { sources: ReviewedSource[] }) {
             <Link2 className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{source.title}</span>
           </a>
-          <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs ${sourceTypeStyles[source.type]}`}>
+          <span
+            className={`shrink-0 rounded-full px-2.5 py-1 text-xs ${sourceTypeStyles[source.type]}`}
+          >
             {sourceTypeLabels[source.type]}
           </span>
         </li>
@@ -157,7 +164,9 @@ function SourceResults({
               aria-expanded={showIrrelevant}
               onClick={onToggleIrrelevant}
             >
-              <ChevronDown className={`h-4 w-4 transition-transform ${showIrrelevant ? "rotate-180" : ""}`} />
+              <ChevronDown
+                className={`h-4 w-4 transition-transform ${showIrrelevant ? "rotate-180" : ""}`}
+              />
               {showIrrelevant
                 ? "Приховати нерелевантні джерела"
                 : `Показати ще ${irrelevant.length} нерелевантних джерел`}
@@ -548,7 +557,11 @@ function CheckPage() {
                   {report.recommendation}
                 </p>
               </div>
-              <SourceResults sources={report.sources} showIrrelevant={showIrrelevantSources} onToggleIrrelevant={() => setShowIrrelevantSources((value) => !value)} />
+              <SourceResults
+                sources={report.sources}
+                showIrrelevant={showIrrelevantSources}
+                onToggleIrrelevant={() => setShowIrrelevantSources((value) => !value)}
+              />
               {report.execution && (
                 <section
                   aria-label="Виконання аналізу"

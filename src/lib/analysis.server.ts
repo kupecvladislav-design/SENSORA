@@ -13,7 +13,6 @@ import { createResponsesCall } from "./ai/responses.server";
 import { analysisBudget, createExecution, logAI, statusCategory } from "./ai/telemetry.server";
 import { reviewSources } from "./source-review";
 import { analyzeWithOpenRouter } from "./ai/openrouter.server";
-import { analysisBudget, createExecution, logAI } from "./ai/telemetry.server";
 
 export async function runAnalysis(data: AnalysisInput): Promise<AnalysisResponse> {
   if (!analysisBudget()) {

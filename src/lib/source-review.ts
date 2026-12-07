@@ -23,7 +23,9 @@ export function reviewSources(
     const assessment = assessmentByUrl.get(source.url);
     return {
       ...source,
-      relevance: verifiedEvidence.has(source.url) ? "evidence" : assessment?.relevance ?? "context",
+      relevance: verifiedEvidence.has(source.url)
+        ? "evidence"
+        : (assessment?.relevance ?? "context"),
       type: assessment?.type ?? "other",
     };
   });
