@@ -13,11 +13,18 @@ export const analysisOutputSchema = z.object({
   summary: z.string(),
   findings: z.array(z.object({ title: z.string(), explanation: z.string() })),
   recommendation: z.string(),
+  sourceReview: z.array(z.object({
+    url: z.string().url(),
+    relevance: z.enum(["context", "irrelevant"]),
+    type: z.enum(["news", "official", "scientific", "fact_check", "other"]),
+  })).max(30).optional(),
 });
 
 export type AnalysisInput = z.infer<typeof analysisInputSchema>;
+export type SourceReview = NonNullable<z.infer<typeof analysisOutputSchema>["sourceReview"]>;
+export type ReviewedSource = { title: string; url: string; relevance: "evidence" | "context" | "irrelevant"; type: "news" | "official" | "scientific" | "fact_check" | "other" };
 export type AnalysisExecution = { mode: "quick" | "deep"; providers: string[]; fallback: boolean; durationMs: number; sourceSearch: "not_run" | "completed" | "failed" };
-export type AnalysisReport = z.infer<typeof analysisOutputSchema> & ReportExtras & { sources: { title: string; url: string }[]; execution?: AnalysisExecution; riskExplanation?: string };
+export type AnalysisReport = Omit<z.infer<typeof analysisOutputSchema>, "sourceReview"> & ReportExtras & { sources: ReviewedSource[]; execution?: AnalysisExecution; riskExplanation?: string };
 
 export function normalizeRisk(value: number | null) {
   return value === null ? null : Math.round(Math.min(100, Math.max(0, value)));

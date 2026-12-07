@@ -2,6 +2,8 @@ import { createOpenAI } from "@ai-sdk/openai";
 import { Output, streamText, type ModelMessage } from "ai";
 import { analysisOutputSchema } from "../analysis-schema";
 
+const SOURCE_REVIEW_GUIDANCE = `Review every source using its actual title, URL, and retrieved content. Classify relevance as context when it provides useful background but does not directly support or refute a checked claim; classify as irrelevant for unrelated topics, clickbait, ads, or country-specific news with no bearing on the claim. Be conservative: when uncertain, choose context. Never infer direct evidence from keyword overlap. Direct evidence is determined separately from validated claim-linked excerpts. Classify source type only as news, official, scientific, fact_check, or other; type describes the publisher/material, not trustworthiness. Return sourceReview entries with the exact original URL for every source.`;
+
 import {
   createLovableAiGatewayRunIdFetch,
   getLovableAiGatewayRunId,
@@ -30,7 +32,7 @@ export function createResponsesCall(
     output: Output.object({ schema: analysisOutputSchema }),
     tools: { web_search: provider.tools.webSearch({}) },
     // AI SDK 6 lacks `instructions`: rename this key to `system` there.
-    ...(instructions ? { system: instructions } : {}),
+    system: [instructions, SOURCE_REVIEW_GUIDANCE].filter(Boolean).join("\n\n"),
     messages,
     abortSignal: request.signal,
     providerOptions: {

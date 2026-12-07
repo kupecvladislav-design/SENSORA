@@ -12,6 +12,7 @@ import {
   BrainCircuit,
   Check,
   CircleAlert,
+  ChevronDown,
   FileText,
   Image as ImageIcon,
   Link2,
@@ -29,6 +30,7 @@ import {
   analysisInputSchema,
   type AnalysisInput,
   type AnalysisReport,
+  type ReviewedSource,
 } from "@/lib/analysis-schema";
 import mascot from "@/assets/mascot.png";
 import { isNeutralQuestion } from "@/lib/analysis-policy";
@@ -59,6 +61,115 @@ const verdicts = {
   unverified: "Недостатньо доказів",
 };
 
+const sourceTypeLabels: Record<ReviewedSource["type"], string> = {
+  news: "Новинне медіа",
+  official: "Офіційне",
+  scientific: "Наукове",
+  fact_check: "Фактчекінг",
+  other: "Інше",
+};
+
+const sourceTypeStyles: Record<ReviewedSource["type"], string> = {
+  news: "bg-positive-soft text-positive-foreground",
+  official: "bg-secondary text-secondary-foreground",
+  scientific: "bg-primary/10 text-primary",
+  fact_check: "bg-accent text-accent-foreground",
+  other: "bg-muted text-muted-foreground",
+};
+
+function SourceList({ sources }: { sources: ReviewedSource[] }) {
+  if (!sources.length) {
+    return <p className="mt-2 text-sm text-muted-foreground">У цій групі джерел немає.</p>;
+  }
+
+  return (
+    <ul className="mt-2 divide-y divide-border">
+      {sources.map((source) => (
+        <li key={source.url} className="flex flex-wrap items-center justify-between gap-2 py-3">
+          <a
+            href={source.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex min-w-0 flex-1 items-start gap-2 break-words text-sm text-primary underline-offset-4 hover:underline"
+          >
+            <Link2 className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{source.title}</span>
+          </a>
+          <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs ${sourceTypeStyles[source.type]}`}>
+            {sourceTypeLabels[source.type]}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function SourceResults({
+  sources,
+  showIrrelevant,
+  onToggleIrrelevant,
+}: {
+  sources: ReviewedSource[];
+  showIrrelevant: boolean;
+  onToggleIrrelevant: () => void;
+}) {
+  const evidence = sources.filter((source) => source.relevance === "evidence");
+  const context = sources.filter((source) => source.relevance === "context");
+  const irrelevant = sources.filter((source) => source.relevance === "irrelevant");
+
+  return (
+    <section className="mt-5 rounded-2xl border border-border bg-background/70 p-4 sm:p-5">
+      <h3 className="flex items-center gap-2 text-sm font-bold">
+        <ShieldCheck className="h-4 w-4 text-primary" />
+        Знайдені джерела
+      </h3>
+      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+        Тип описує матеріал або видавця, а не визначає надійність джерела.
+      </p>
+
+      <div className="mt-3 divide-y divide-border">
+        <section className="pb-3" aria-labelledby="source-evidence-heading">
+          <h4 id="source-evidence-heading" className="text-xs font-semibold text-foreground">
+            Докази для тверджень ({evidence.length})
+          </h4>
+          {evidence.length ? (
+            <SourceList sources={evidence} />
+          ) : (
+            <p className="mt-2 text-sm text-muted-foreground">
+              Немає джерел із прив’язаними до тверджень перевіреними уривками.
+            </p>
+          )}
+        </section>
+
+        <section className="py-3" aria-labelledby="source-context-heading">
+          <h4 id="source-context-heading" className="text-xs font-semibold text-foreground">
+            Контекст ({context.length})
+          </h4>
+          <SourceList sources={context} />
+        </section>
+
+        {irrelevant.length > 0 && (
+          <section className="pt-3" aria-label="Нерелевантні джерела">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              aria-expanded={showIrrelevant}
+              onClick={onToggleIrrelevant}
+            >
+              <ChevronDown className={`h-4 w-4 transition-transform ${showIrrelevant ? "rotate-180" : ""}`} />
+              {showIrrelevant
+                ? "Приховати нерелевантні джерела"
+                : `Показати ще ${irrelevant.length} нерелевантних джерел`}
+            </Button>
+            {showIrrelevant && <SourceList sources={irrelevant} />}
+          </section>
+        )}
+      </div>
+    </section>
+  );
+}
+
 function CheckPage() {
   const analyze = useServerFn(analyzeInformation);
   const { mode: initialMode } = Route.useSearch();
@@ -71,6 +182,7 @@ function CheckPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [report, setReport] = useState<AnalysisReport | null>(null);
+  const [showIrrelevantSources, setShowIrrelevantSources] = useState(false);
   const [depth, setDepth] = useState<CheckDepth>("deep");
   const [intent, setIntent] = useState<"auto" | "material" | "question">("auto");
   const selectedIntent =
@@ -117,6 +229,7 @@ function CheckPage() {
     }
     setError("");
     setReport(null);
+    setShowIrrelevantSources(false);
     setBusy(true);
     try {
       const response = await analyze({ data: input.data });
@@ -435,31 +548,7 @@ function CheckPage() {
                   {report.recommendation}
                 </p>
               </div>
-              <div className="pt-5">
-                <h3 className="text-sm font-bold">Знайдені джерела (не всі є доказами)</h3>
-                {report.sources.length ? (
-                  <ul className="mt-3 grid gap-3 sm:grid-cols-2">
-                    {report.sources.map((source) => (
-                      <li key={source.url}>
-                        <a
-                          href={source.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-start gap-2 break-words text-sm text-primary underline-offset-4 hover:underline"
-                        >
-                          <Link2 className="mt-0.5 h-4 w-4 shrink-0" />
-                          {source.title}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    Немає доступних посилань на джерела. Цей результат не є незалежним
-                    підтвердженням фактів.
-                  </p>
-                )}
-              </div>
+              <SourceResults sources={report.sources} showIrrelevant={showIrrelevantSources} onToggleIrrelevant={() => setShowIrrelevantSources((value) => !value)} />
               {report.execution && (
                 <section
                   aria-label="Виконання аналізу"
