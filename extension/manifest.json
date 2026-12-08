@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Sensora AI — перевірка тексту",
+  "version": "1.0.0",
+  "description": "Передавайте виділений текст на Sensora для перевірки.",
+  "permissions": ["contextMenus"],
+  "background": {
+    "service_worker": "background.js"
+  }
+}

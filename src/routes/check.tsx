@@ -1,11 +1,11 @@
-import { createPageMeta } from "@/lib/site-meta";
+﻿import { createPageMeta } from "@/lib/site-meta";
 import { SensoraResultStats } from "@/components/sensora-result-stats";
 import { ToolsNav, DepthPicker, ReportTools } from "@/components/factguard-tools";
 import type { CheckDepth } from "@/lib/factguard-evidence";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { useServerFn } from "@tanstack/react-start";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -36,42 +36,45 @@ import mascot from "@/assets/mascot.png";
 import { isNeutralQuestion } from "@/lib/analysis-policy";
 
 export const Route = createFileRoute("/check")({
-  validateSearch: (search: Record<string, unknown>): { mode?: AnalysisInput["mode"] } => {
+  validateSearch: (search: Record<string, unknown>): {
+    mode?: AnalysisInput["mode"];
+    text?: string;
+  } => {
     const mode = search["mode"];
+    const text = search["text"];
 
-    if (mode === "text" || mode === "link" || mode === "image") {
-      return { mode };
-    }
-
-    return {};
+    return {
+      ...(mode === "text" || mode === "link" || mode === "image" ? { mode } : {}),
+      ...(typeof text === "string" ? { text } : {}),
+    };
   },
   head: () =>
     createPageMeta(
       "/check",
-      "Перевірка інформації — SENSORA",
-      "Перевір тексти, посилання та зображення із SENSORA: отримай аналіз тверджень, ознак маніпуляцій і доступних джерел.",
+      "РџРµСЂРµРІС–СЂРєР° С–РЅС„РѕСЂРјР°С†С–С— вЂ” SENSORA",
+      "РџРµСЂРµРІС–СЂ С‚РµРєСЃС‚Рё, РїРѕСЃРёР»Р°РЅРЅСЏ С‚Р° Р·РѕР±СЂР°Р¶РµРЅРЅСЏ С–Р· SENSORA: РѕС‚СЂРёРјР°Р№ Р°РЅР°Р»С–Р· С‚РІРµСЂРґР¶РµРЅСЊ, РѕР·РЅР°Рє РјР°РЅС–РїСѓР»СЏС†С–Р№ С– РґРѕСЃС‚СѓРїРЅРёС… РґР¶РµСЂРµР».",
     ),
   component: CheckPage,
 });
 
 const modes = [
-  { id: "text", title: "Текст", icon: FileText },
-  { id: "link", title: "Посилання", icon: Link2 },
-  { id: "image", title: "Зображення", icon: ImageIcon },
+  { id: "text", title: "РўРµРєСЃС‚", icon: FileText },
+  { id: "link", title: "РџРѕСЃРёР»Р°РЅРЅСЏ", icon: Link2 },
+  { id: "image", title: "Р—РѕР±СЂР°Р¶РµРЅРЅСЏ", icon: ImageIcon },
 ] as const;
 const verdicts = {
-  supported: "Підтверджено джерелами",
-  false: "Спростовано джерелами",
-  mixed: "Суперечлива інформація",
-  unverified: "Недостатньо доказів",
+  supported: "РџС–РґС‚РІРµСЂРґР¶РµРЅРѕ РґР¶РµСЂРµР»Р°РјРё",
+  false: "РЎРїСЂРѕСЃС‚РѕРІР°РЅРѕ РґР¶РµСЂРµР»Р°РјРё",
+  mixed: "РЎСѓРїРµСЂРµС‡Р»РёРІР° С–РЅС„РѕСЂРјР°С†С–СЏ",
+  unverified: "РќРµРґРѕСЃС‚Р°С‚РЅСЊРѕ РґРѕРєР°Р·С–РІ",
 };
 
 const sourceTypeLabels: Record<ReviewedSource["type"], string> = {
-  news: "Новинне медіа",
-  official: "Офіційне",
-  scientific: "Наукове",
-  fact_check: "Фактчекінг",
-  other: "Інше",
+  news: "РќРѕРІРёРЅРЅРµ РјРµРґС–Р°",
+  official: "РћС„С–С†С–Р№РЅРµ",
+  scientific: "РќР°СѓРєРѕРІРµ",
+  fact_check: "Р¤Р°РєС‚С‡РµРєС–РЅРі",
+  other: "Р†РЅС€Рµ",
 };
 
 const sourceTypeStyles: Record<ReviewedSource["type"], string> = {
@@ -84,7 +87,7 @@ const sourceTypeStyles: Record<ReviewedSource["type"], string> = {
 
 function SourceList({ sources }: { sources: ReviewedSource[] }) {
   if (!sources.length) {
-    return <p className="mt-2 text-sm text-muted-foreground">У цій групі джерел немає.</p>;
+    return <p className="mt-2 text-sm text-muted-foreground">РЈ С†С–Р№ РіСЂСѓРїС– РґР¶РµСЂРµР» РЅРµРјР°С”.</p>;
   }
 
   return (
@@ -128,35 +131,35 @@ function SourceResults({
     <section className="mt-5 rounded-2xl border border-border bg-background/70 p-4 sm:p-5">
       <h3 className="flex items-center gap-2 text-sm font-bold">
         <ShieldCheck className="h-4 w-4 text-primary" />
-        Знайдені джерела
+        Р—РЅР°Р№РґРµРЅС– РґР¶РµСЂРµР»Р°
       </h3>
       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-        Тип описує матеріал або видавця, а не визначає надійність джерела.
+        РўРёРї РѕРїРёСЃСѓС” РјР°С‚РµСЂС–Р°Р» Р°Р±Рѕ РІРёРґР°РІС†СЏ, Р° РЅРµ РІРёР·РЅР°С‡Р°С” РЅР°РґС–Р№РЅС–СЃС‚СЊ РґР¶РµСЂРµР»Р°.
       </p>
 
       <div className="mt-3 divide-y divide-border">
         <section className="pb-3" aria-labelledby="source-evidence-heading">
           <h4 id="source-evidence-heading" className="text-xs font-semibold text-foreground">
-            Докази для тверджень ({evidence.length})
+            Р”РѕРєР°Р·Рё РґР»СЏ С‚РІРµСЂРґР¶РµРЅСЊ ({evidence.length})
           </h4>
           {evidence.length ? (
             <SourceList sources={evidence} />
           ) : (
             <p className="mt-2 text-sm text-muted-foreground">
-              Немає джерел із прив’язаними до тверджень перевіреними уривками.
+              РќРµРјР°С” РґР¶РµСЂРµР» С–Р· РїСЂРёРІвЂ™СЏР·Р°РЅРёРјРё РґРѕ С‚РІРµСЂРґР¶РµРЅСЊ РїРµСЂРµРІС–СЂРµРЅРёРјРё СѓСЂРёРІРєР°РјРё.
             </p>
           )}
         </section>
 
         <section className="py-3" aria-labelledby="source-context-heading">
           <h4 id="source-context-heading" className="text-xs font-semibold text-foreground">
-            Контекст ({context.length})
+            РљРѕРЅС‚РµРєСЃС‚ ({context.length})
           </h4>
           <SourceList sources={context} />
         </section>
 
         {irrelevant.length > 0 && (
-          <section className="pt-3" aria-label="Нерелевантні джерела">
+          <section className="pt-3" aria-label="РќРµСЂРµР»РµРІР°РЅС‚РЅС– РґР¶РµСЂРµР»Р°">
             <Button
               type="button"
               variant="outline"
@@ -168,8 +171,8 @@ function SourceResults({
                 className={`h-4 w-4 transition-transform ${showIrrelevant ? "rotate-180" : ""}`}
               />
               {showIrrelevant
-                ? "Приховати нерелевантні джерела"
-                : `Показати ще ${irrelevant.length} нерелевантних джерел`}
+                ? "РџСЂРёС…РѕРІР°С‚Рё РЅРµСЂРµР»РµРІР°РЅС‚РЅС– РґР¶РµСЂРµР»Р°"
+                : `РџРѕРєР°Р·Р°С‚Рё С‰Рµ ${irrelevant.length} РЅРµСЂРµР»РµРІР°РЅС‚РЅРёС… РґР¶РµСЂРµР»`}
             </Button>
             {showIrrelevant && <SourceList sources={irrelevant} />}
           </section>
@@ -181,7 +184,8 @@ function SourceResults({
 
 function CheckPage() {
   const analyze = useServerFn(analyzeInformation);
-  const { mode: initialMode } = Route.useSearch();
+  const { mode: initialMode, text: selectedText } = Route.useSearch();
+  const navigate = Route.useNavigate();
 
   const [mode, setMode] = useState<AnalysisInput["mode"]>(initialMode ?? "text");
   const [text, setText] = useState("");
@@ -201,15 +205,38 @@ function CheckPage() {
   const fileInput = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLElement>(null);
 
+  useEffect(() => {
+    if (selectedText === undefined) return;
+
+    if (selectedText.trim().length === 0) {
+      setError("Р’РёРґС–Р»РµРЅРёР№ С‚РµРєСЃС‚ РїРѕСЂРѕР¶РЅС–Р№. Р’РёРґС–Р»С–С‚СЊ С‚РµРєСЃС‚ РЅР° СЃС‚РѕСЂС–РЅС†С– С‚Р° СЃРїСЂРѕР±СѓР№С‚Рµ С‰Рµ СЂР°Р·.");
+    } else if (selectedText.length > 12000) {
+      setError("Р’РёРґС–Р»РµРЅРёР№ С‚РµРєСЃС‚ Р·Р°РІРµР»РёРєРёР№. РњР°РєСЃРёРјСѓРј вЂ” 12 000 СЃРёРјРІРѕР»С–РІ.");
+    } else {
+      setText(selectedText);
+      setMode("text");
+      setError("");
+    }
+
+    void navigate({
+      search: (previous) => {
+        const remaining = { ...previous };
+        delete remaining.text;
+        return remaining;
+      },
+      replace: true,
+    });
+  }, [navigate, selectedText]);
+
   async function selectFile(file: File | undefined) {
     if (!file) return;
     setError("");
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      setError("Обери JPG, PNG або WEBP.");
+      setError("РћР±РµСЂРё JPG, PNG Р°Р±Рѕ WEBP.");
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      setError("Зображення завелике. Максимум — 5 МБ.");
+      setError("Р—РѕР±СЂР°Р¶РµРЅРЅСЏ Р·Р°РІРµР»РёРєРµ. РњР°РєСЃРёРјСѓРј вЂ” 5 РњР‘.");
       return;
     }
     const reader = new FileReader();
@@ -220,7 +247,7 @@ function CheckPage() {
         setReport(null);
       }
     };
-    reader.onerror = () => setError("Не вдалося прочитати файл. Обери його ще раз.");
+    reader.onerror = () => setError("РќРµ РІРґР°Р»РѕСЃСЏ РїСЂРѕС‡РёС‚Р°С‚Рё С„Р°Р№Р». РћР±РµСЂРё Р№РѕРіРѕ С‰Рµ СЂР°Р·.");
     reader.readAsDataURL(file);
   }
 
@@ -233,7 +260,7 @@ function CheckPage() {
       content: mode === "text" ? text : mode === "link" ? url : image,
     });
     if (!input.success) {
-      setError(input.error.issues[0]?.message ?? "Додай матеріал для перевірки.");
+      setError(input.error.issues[0]?.message ?? "Р”РѕРґР°Р№ РјР°С‚РµСЂС–Р°Р» РґР»СЏ РїРµСЂРµРІС–СЂРєРё.");
       return;
     }
     setError("");
@@ -255,7 +282,7 @@ function CheckPage() {
         );
       } else setError(response.error);
     } catch {
-      setError("Не вдалося отримати результат. Перевір з’єднання і спробуй пізніше.");
+      setError("РќРµ РІРґР°Р»РѕСЃСЏ РѕС‚СЂРёРјР°С‚Рё СЂРµР·СѓР»СЊС‚Р°С‚. РџРµСЂРµРІС–СЂ Р·вЂ™С”РґРЅР°РЅРЅСЏ С– СЃРїСЂРѕР±СѓР№ РїС–Р·РЅС–С€Рµ.");
     } finally {
       setBusy(false);
     }
@@ -273,13 +300,13 @@ function CheckPage() {
         </Link>
         <nav className="flex items-center gap-5 text-sm font-semibold">
           <Link to="/check" className="hidden border-b-2 border-primary py-2 text-primary sm:block">
-            Перевірити
+            РџРµСЂРµРІС–СЂРёС‚Рё
           </Link>
           <ThemeToggle />
           <Button asChild variant="outline" className="glass rounded-full">
             <Link to="/">
-              <ArrowLeft /> <span className="hidden sm:inline">Про проєкт</span>
-              <span className="sm:hidden">Назад</span>
+              <ArrowLeft /> <span className="hidden sm:inline">РџСЂРѕ РїСЂРѕС”РєС‚</span>
+              <span className="sm:hidden">РќР°Р·Р°Рґ</span>
             </Link>
           </Button>
         </nav>
@@ -290,19 +317,19 @@ function CheckPage() {
         <section className="relative pb-6 pt-7 sm:pt-10">
           <div className="relative z-10 max-w-2xl">
             <span className="inline-flex items-center gap-2 rounded-full bg-positive-soft px-4 py-2 text-xs font-semibold text-positive-foreground">
-              <Sparkles className="h-4 w-4" /> Більше фактів — менше маніпуляцій
+              <Sparkles className="h-4 w-4" /> Р‘С–Р»СЊС€Рµ С„Р°РєС‚С–РІ вЂ” РјРµРЅС€Рµ РјР°РЅС–РїСѓР»СЏС†С–Р№
             </span>
             <h1 className="mt-5 max-w-xl font-display text-3xl font-bold leading-snug sm:text-4xl lg:text-5xl">
-              SENSORA —<br />
-              перевіряй, перш ніж <span className="text-gradient">поширити</span>
+              SENSORA вЂ”<br />
+              РїРµСЂРµРІС–СЂСЏР№, РїРµСЂС€ РЅС–Р¶ <span className="text-gradient">РїРѕС€РёСЂРёС‚Рё</span>
             </h1>
             <p className="mt-4 max-w-lg text-base leading-relaxed text-muted-foreground">
-              Новина, допис чи підозріле фото? Відділи факти від маніпуляцій.
+              РќРѕРІРёРЅР°, РґРѕРїРёСЃ С‡Рё РїС–РґРѕР·СЂС–Р»Рµ С„РѕС‚Рѕ? Р’С–РґРґС–Р»Рё С„Р°РєС‚Рё РІС–Рґ РјР°РЅС–РїСѓР»СЏС†С–Р№.
             </p>
           </div>
           <img
             src={mascot}
-            alt="Маскот SENSORA зі щитом"
+            alt="РњР°СЃРєРѕС‚ SENSORA Р·С– С‰РёС‚РѕРј"
             width={1024}
             height={1024}
             className="animate-floaty absolute right-0 top-1 hidden w-[34%] max-w-sm lg:block"
@@ -318,7 +345,7 @@ function CheckPage() {
               disabled={busy}
               textMode={mode === "text"}
             />
-            <div role="tablist" aria-label="Тип матеріалу" className="flex border-b border-border">
+            <div role="tablist" aria-label="РўРёРї РјР°С‚РµСЂС–Р°Р»Сѓ" className="flex border-b border-border">
               {modes.map((item) => (
                 <Button
                   key={item.id}
@@ -350,12 +377,12 @@ function CheckPage() {
               {mode === "text" && (
                 <fieldset disabled={busy} className="mb-3 flex flex-wrap gap-4 text-sm">
                   <legend className="mb-2 text-xs font-semibold text-muted-foreground">
-                    Що перевіряємо?
+                    Р©Рѕ РїРµСЂРµРІС–СЂСЏС”РјРѕ?
                   </legend>
                   {(
                     [
-                      ["material", "Оригінальний матеріал"],
-                      ["question", "Запитання про факт"],
+                      ["material", "РћСЂРёРіС–РЅР°Р»СЊРЅРёР№ РјР°С‚РµСЂС–Р°Р»"],
+                      ["question", "Р—Р°РїРёС‚Р°РЅРЅСЏ РїСЂРѕ С„Р°РєС‚"],
                     ] as const
                   ).map(([value, label]) => (
                     <label key={value} className="flex items-center gap-2">
@@ -373,7 +400,7 @@ function CheckPage() {
               {mode === "text" && (
                 <>
                   <label htmlFor="check-text" className="sr-only">
-                    Текст для перевірки
+                    РўРµРєСЃС‚ РґР»СЏ РїРµСЂРµРІС–СЂРєРё
                   </label>
                   <textarea
                     id="check-text"
@@ -381,7 +408,7 @@ function CheckPage() {
                     onChange={(event) => setText(event.target.value)}
                     disabled={busy}
                     maxLength={12000}
-                    placeholder="Встав текст, який хочеш перевірити…"
+                    placeholder="Р’СЃС‚Р°РІ С‚РµРєСЃС‚, СЏРєРёР№ С…РѕС‡РµС€ РїРµСЂРµРІС–СЂРёС‚РёвЂ¦"
                     className="min-h-28 w-full resize-y rounded-2xl border border-input bg-background/80 p-4 text-sm leading-relaxed outline-none focus:ring-2 focus:ring-ring disabled:opacity-60"
                   />
                   <p className="mt-1 text-right text-xs text-muted-foreground">
@@ -392,7 +419,7 @@ function CheckPage() {
               {mode === "link" && (
                 <>
                   <label htmlFor="check-url" className="sr-only">
-                    Посилання на статтю
+                    РџРѕСЃРёР»Р°РЅРЅСЏ РЅР° СЃС‚Р°С‚С‚СЋ
                   </label>
                   <input
                     id="check-url"
@@ -400,7 +427,7 @@ function CheckPage() {
                     value={url}
                     onChange={(event) => setUrl(event.target.value)}
                     disabled={busy}
-                    placeholder="https://…"
+                    placeholder="https://вЂ¦"
                     className="h-14 w-full rounded-2xl border border-input bg-background/80 px-4 text-sm outline-none focus:ring-2 focus:ring-ring"
                   />
                 </>
@@ -421,7 +448,7 @@ function CheckPage() {
                 >
                   <input
                     ref={fileInput}
-                    aria-label="Завантажити зображення"
+                    aria-label="Р—Р°РІР°РЅС‚Р°Р¶РёС‚Рё Р·РѕР±СЂР°Р¶РµРЅРЅСЏ"
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
                     className="sr-only"
@@ -432,16 +459,16 @@ function CheckPage() {
                     <div className="flex w-full items-center gap-4">
                       <img
                         src={image}
-                        alt="Зображення для перевірки"
+                        alt="Р—РѕР±СЂР°Р¶РµРЅРЅСЏ РґР»СЏ РїРµСЂРµРІС–СЂРєРё"
                         className="h-24 w-24 rounded-lg object-contain"
                       />
                       <div className="min-w-0 flex-1">
                         <p className="break-all text-sm font-semibold">{filename}</p>
-                        <p className="mt-1 text-xs text-muted-foreground">Готове до перевірки</p>
+                        <p className="mt-1 text-xs text-muted-foreground">Р“РѕС‚РѕРІРµ РґРѕ РїРµСЂРµРІС–СЂРєРё</p>
                       </div>
                       <Button
-                        title="Прибрати зображення"
-                        aria-label="Прибрати зображення"
+                        title="РџСЂРёР±СЂР°С‚Рё Р·РѕР±СЂР°Р¶РµРЅРЅСЏ"
+                        aria-label="РџСЂРёР±СЂР°С‚Рё Р·РѕР±СЂР°Р¶РµРЅРЅСЏ"
                         type="button"
                         variant="ghost"
                         size="icon"
@@ -463,9 +490,9 @@ function CheckPage() {
                         disabled={busy}
                         onClick={() => fileInput.current?.click()}
                       >
-                        <Upload /> Обрати зображення
+                        <Upload /> РћР±СЂР°С‚Рё Р·РѕР±СЂР°Р¶РµРЅРЅСЏ
                       </Button>
-                      <p className="mt-3 text-xs text-muted-foreground">JPG, PNG, WEBP · до 5 МБ</p>
+                      <p className="mt-3 text-xs text-muted-foreground">JPG, PNG, WEBP В· РґРѕ 5 РњР‘</p>
                     </div>
                   )}
                 </div>
@@ -473,7 +500,7 @@ function CheckPage() {
             </div>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
               <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <ShieldCheck className="h-4 w-4" /> Звіти зберігаються лише за твоїм вибором
+                <ShieldCheck className="h-4 w-4" /> Р—РІС–С‚Рё Р·Р±РµСЂС–РіР°СЋС‚СЊСЃСЏ Р»РёС€Рµ Р·Р° С‚РІРѕС—Рј РІРёР±РѕСЂРѕРј
               </span>
               <Button
                 type="submit"
@@ -483,7 +510,7 @@ function CheckPage() {
                 className="h-12 w-full rounded-full bg-positive px-6 font-bold text-positive-foreground shadow-soft hover:bg-positive/80 sm:w-auto"
               >
                 {busy ? <LoaderCircle className="animate-spin" /> : <Sparkles />}
-                {busy ? "Перевіряємо…" : "Аналізувати"}
+                {busy ? "РџРµСЂРµРІС–СЂСЏС”РјРѕвЂ¦" : "РђРЅР°Р»С–Р·СѓРІР°С‚Рё"}
                 {!busy && <ArrowRight />}
               </Button>
             </div>
@@ -503,15 +530,15 @@ function CheckPage() {
           {busy ? (
             <div className="flex min-h-40 flex-col items-center justify-center gap-3 text-center">
               <BrainCircuit className="h-9 w-9 animate-pulse text-primary" />
-              <h2 className="font-display text-lg font-bold">Шукаємо факти за словами</h2>
+              <h2 className="font-display text-lg font-bold">РЁСѓРєР°С”РјРѕ С„Р°РєС‚Рё Р·Р° СЃР»РѕРІР°РјРё</h2>
               <p className="text-sm text-muted-foreground">
-                Аналізуємо матеріал і звіряємо доступні джерела…
+                РђРЅР°Р»С–Р·СѓС”РјРѕ РјР°С‚РµСЂС–Р°Р» С– Р·РІС–СЂСЏС”РјРѕ РґРѕСЃС‚СѓРїРЅС– РґР¶РµСЂРµР»Р°вЂ¦
               </p>
             </div>
           ) : report ? (
             <div>
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
-                <h2 className="font-display text-2xl font-bold">Результат перевірки</h2>
+                <h2 className="font-display text-2xl font-bold">Р РµР·СѓР»СЊС‚Р°С‚ РїРµСЂРµРІС–СЂРєРё</h2>
                 <span
                   className={`inline-flex items-center gap-2 rounded-full px-3 py-2 text-xs font-bold ${
                     report.verdict === "supported"
@@ -551,7 +578,7 @@ function CheckPage() {
               <div className="border-y border-border py-5">
                 <h3 className="flex items-center gap-2 text-sm font-bold">
                   <ShieldCheck className="h-4 w-4 text-primary" />
-                  Що варто зробити
+                  Р©Рѕ РІР°СЂС‚Рѕ Р·СЂРѕР±РёС‚Рё
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                   {report.recommendation}
@@ -564,43 +591,43 @@ function CheckPage() {
               />
               {report.execution && (
                 <section
-                  aria-label="Виконання аналізу"
+                  aria-label="Р’РёРєРѕРЅР°РЅРЅСЏ Р°РЅР°Р»С–Р·Сѓ"
                   className="mt-5 border-y border-border py-4"
                 >
-                  <h3 className="text-sm font-bold">Про цю перевірку</h3>
+                  <h3 className="text-sm font-bold">РџСЂРѕ С†СЋ РїРµСЂРµРІС–СЂРєСѓ</h3>
                   <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-3 text-xs text-muted-foreground">
                     <div>
-                      <dt>Режим</dt>
+                      <dt>Р РµР¶РёРј</dt>
                       <dd className="mt-1 font-semibold text-foreground">
-                        {report.execution.mode === "quick" ? "Швидкий" : "Глибокий"}
+                        {report.execution.mode === "quick" ? "РЁРІРёРґРєРёР№" : "Р“Р»РёР±РѕРєРёР№"}
                       </dd>
                     </div>
                     <div>
-                      <dt>Використані AI та пошук</dt>
+                      <dt>Р’РёРєРѕСЂРёСЃС‚Р°РЅС– AI С‚Р° РїРѕС€СѓРє</dt>
                       <dd className="mt-1 font-semibold text-foreground">
-                        {report.execution.providers.join(" → ") || "—"}
+                        {report.execution.providers.join(" в†’ ") || "вЂ”"}
                       </dd>
                     </div>
                     <div>
-                      <dt>Резервний режим</dt>
+                      <dt>Р РµР·РµСЂРІРЅРёР№ СЂРµР¶РёРј</dt>
                       <dd className="mt-1 font-semibold text-foreground">
-                        {report.execution.fallback ? "Так" : "Ні"}
+                        {report.execution.fallback ? "РўР°Рє" : "РќС–"}
                       </dd>
                     </div>
                     <div>
-                      <dt>Тривалість</dt>
+                      <dt>РўСЂРёРІР°Р»С–СЃС‚СЊ</dt>
                       <dd className="mt-1 font-semibold text-foreground">
-                        {(report.execution.durationMs / 1000).toFixed(1)} с
+                        {(report.execution.durationMs / 1000).toFixed(1)} СЃ
                       </dd>
                     </div>
                     <div>
-                      <dt>Пошук джерел</dt>
+                      <dt>РџРѕС€СѓРє РґР¶РµСЂРµР»</dt>
                       <dd className="mt-1 font-semibold text-foreground">
                         {report.execution.sourceSearch === "completed"
-                          ? "Виконано"
+                          ? "Р’РёРєРѕРЅР°РЅРѕ"
                           : report.execution.sourceSearch === "failed"
-                            ? "Не вдалося"
-                            : "Не виконувався"}
+                            ? "РќРµ РІРґР°Р»РѕСЃСЏ"
+                            : "РќРµ РІРёРєРѕРЅСѓРІР°РІСЃСЏ"}
                       </dd>
                     </div>
                   </dl>
@@ -611,28 +638,31 @@ function CheckPage() {
           ) : (
             <div className="flex flex-col items-center justify-center gap-3 border-y border-border py-10 text-center">
               <Search className="h-8 w-8 text-primary/60" />
-              <h2 className="font-display text-xl font-bold">Що перевіримо сьогодні?</h2>
+              <h2 className="font-display text-xl font-bold">Р©Рѕ РїРµСЂРµРІС–СЂРёРјРѕ СЃСЊРѕРіРѕРґРЅС–?</h2>
               <p className="max-w-lg text-sm text-muted-foreground">
-                Не все, що звучить переконливо, є правдою.
+                РќРµ РІСЃРµ, С‰Рѕ Р·РІСѓС‡РёС‚СЊ РїРµСЂРµРєРѕРЅР»РёРІРѕ, С” РїСЂР°РІРґРѕСЋ.
               </p>
             </div>
           )}
         </section>
         <p className="pt-6 text-center text-xs leading-relaxed text-muted-foreground">
-          AI допомагає критично оцінити матеріал, але не замінює перевірку першоджерел.
+          AI РґРѕРїРѕРјР°РіР°С” РєСЂРёС‚РёС‡РЅРѕ РѕС†С–РЅРёС‚Рё РјР°С‚РµСЂС–Р°Р», Р°Р»Рµ РЅРµ Р·Р°РјС–РЅСЋС” РїРµСЂРµРІС–СЂРєСѓ РїРµСЂС€РѕРґР¶РµСЂРµР».
         </p>
       </main>
       <footer className="border-t border-border">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-5 text-xs text-muted-foreground">
           <span className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-primary" />
-            SENSORA · Разом за правдиву інформацію
+            SENSORA В· Р Р°Р·РѕРј Р·Р° РїСЂР°РІРґРёРІСѓ С–РЅС„РѕСЂРјР°С†С–СЋ
           </span>
           <Link to="/" className="hover:text-primary">
-            Про проєкт <span aria-hidden="true">↗</span>
+            РџСЂРѕ РїСЂРѕС”РєС‚ <span aria-hidden="true">в†—</span>
           </Link>
         </div>
       </footer>
     </div>
   );
 }
+
+
+
