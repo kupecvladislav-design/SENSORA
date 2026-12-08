@@ -460,11 +460,6 @@ function CheckPage() {
                   {report.recommendation}
                 </p>
               </div>
-              <SourceResults
-                sources={report.sources}
-                showIrrelevant={showIrrelevantSources}
-                onToggleIrrelevant={() => setShowIrrelevantSources((value) => !value)}
-              />
               {report.execution && (
                 <section
                   aria-label="Виконання аналізу"
@@ -510,6 +505,11 @@ function CheckPage() {
                 </section>
               )}
               <ReportTools report={report} original={submittedText} />
+              <SourceResults
+                sources={report.sources}
+                showIrrelevant={showIrrelevantSources}
+                onToggleIrrelevant={() => setShowIrrelevantSources((value) => !value)}
+              />
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center gap-3 border-y border-border py-10 text-center">
