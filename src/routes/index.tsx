@@ -6,7 +6,6 @@ import {
   BrainCircuit,
   FileText,
   Heart,
-  Image as ImageIcon,
   Link2,
   Search,
   ShieldCheck,
@@ -21,7 +20,7 @@ import mascot from "@/assets/mascot.png";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 export const Route = createFileRoute("/")({
-  head: () => createPageMeta("/", "SENSORA — перевіряй інформацію, а не вір на слово", "Перевіряй тексти, посилання та зображення на ознаки фейків і маніпуляцій. SENSORA допомагає довіряти фактам."),
+  head: () => createPageMeta("/", "SENSORA — перевіряй інформацію, а не вір на слово", "Перевіряй тексти та посилання на ознаки фейків і маніпуляцій. SENSORA допомагає довіряти фактам."),
   component: Index,
 });
 
@@ -34,12 +33,7 @@ const what = [
   {
     icon: Link2,
     t: "Посилання",
-    d: "Аналізуємо статтю та джерело: репутацію сайту, дату, автора й посилання на першоджерела.",
-  },
-  {
-    icon: ImageIcon,
-    t: "Зображення",
-    d: "Виявляємо ознаки монтажу, генерації AI та фото, вирване з контексту.",
+    d: "Отримуємо текст статті за посиланням, виділяємо твердження та шукаємо незалежні докази.",
   },
 ];
 const steps = [
@@ -90,7 +84,7 @@ function Index() {
               <span className="text-gradient italic">на слово</span>
             </h1>
             <p className="mt-6 max-w-lg text-lg text-muted-foreground">
-              Ми створюємо сервіс, який обробляє новини, тексти та зображення і показує: це фейк чи
+              Ми створюємо сервіс, який обробляє новини, тексти та посилання і показує: це фейк чи
               правда, та наскільки матеріал маніпулятивний.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -126,13 +120,13 @@ function Index() {
             Дезінформація поширюється швидше за правду. SENSORA допоможе зупинитися й подумати перед
             тим, як повірити чи поширити.
           </p>
-          <div className="mt-8 grid gap-5 md:grid-cols-3">
+          <div className="mt-8 grid gap-5 md:grid-cols-2">
             {what.map((w) => (
               <Link
                 key={w.t}
                 to="/check"
                 search={{
-                  mode: w.t === "Тексти" ? "text" : w.t === "Посилання" ? "link" : "image",
+                  mode: w.t === "Тексти" ? "text" : "link",
                 }}
                 className="glass block cursor-pointer rounded-3xl p-7 transition-all duration-300 hover:-translate-y-2 hover:border-primary hover:shadow-lg"
               >
@@ -206,7 +200,7 @@ function Index() {
               Час перевірити, а не повірити
             </h2>
             <p className="mx-auto mt-4 max-w-xl opacity-90">
-              Маєш підозрілу новину, пост чи фото? Дізнайся, що за ними стоїть.
+              Маєш підозрілу новину, пост чи посилання? Дізнайся, що за ними стоїть.
             </p>
             <Button
               asChild

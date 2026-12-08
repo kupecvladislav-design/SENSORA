@@ -41,3 +41,24 @@ export async function searchWithTavily(queries: string[], execution?: Execution)
   for (const s of results.flat()) if (!unique.has(s.url)) unique.set(s.url, s);
   return Array.from(unique.values()).sort((a, b) => b.score - a.score).slice(0, 15);
 }
+
+/** Fetch through Tavily only; never fetch user-supplied hosts directly. */
+export async function extractArticle(url: string): Promise<{ text: string } | null> {
+  const apiKey = process.env["TAVILY_API_KEY"];
+  if (!apiKey) return null;
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:" || parsed.username || parsed.password || parsed.port || !parsed.hostname.includes(".") || /^(?:localhost|.*\.(?:local|internal|localhost))$/i.test(parsed.hostname) || /^[0-9.]+$/.test(parsed.hostname) || parsed.hostname.includes(":")) return null;
+    const response = await providerFetch("Tavily", "extract", "https://api.tavily.com/extract", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + apiKey },
+      signal: AbortSignal.timeout(20000),
+      body: JSON.stringify({ urls: [url], extract_depth: "basic", format: "text", include_images: false }),
+    });
+    if (!response.ok) return null;
+    const result = (await response.json()) as { results?: { raw_content?: unknown }[] };
+    const raw = result.results?.[0]?.raw_content;
+    if (typeof raw !== "string" || raw.trim().length < 100) return null;
+    return { text: raw.trim().slice(0, 12000) };
+  } catch { return null; }
+}

@@ -15,7 +15,7 @@ function LibraryPage() {
   return (
     <FactGuardPage
       title="Бібліотека фактів"
-      subtitle="Архів прикладів, перевірених сторонніми фактчекерами. Це не стрічка актуальних новин і не автоматичні висновки SENSORA."
+      subtitle="Архів фактчеків, матеріалів першоджерел і навчальних пояснень. Дати стосуються публікацій; це не стрічка новин і не автоматичні висновки SENSORA."
     >
       <input
         aria-label="Пошук у бібліотеці"
@@ -24,6 +24,7 @@ function LibraryPage() {
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
+      <p className="mb-4 text-sm text-muted-foreground">Матеріалів: {filtered.length} з {library.length}</p>
       <div className="grid gap-4 sm:grid-cols-2">
         {filtered.map((item) => (
           <article key={item.url} className="rounded-2xl border border-border bg-background/80 p-5">
@@ -38,7 +39,7 @@ function LibraryPage() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              Читати перевірку {item.source} ↗
+              Читати матеріал · {item.source} ↗
             </a>
           </article>
         ))}
