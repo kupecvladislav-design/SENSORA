@@ -14,21 +14,17 @@ import {
   CircleAlert,
   ChevronDown,
   FileText,
-  Image as ImageIcon,
   Link2,
   LoaderCircle,
   Search,
   ShieldCheck,
   Sparkles,
-  Upload,
-  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AnalysisText } from "@/components/analysis-text";
 import { analyzeInformation } from "@/lib/analysis.functions";
 import {
   analysisInputSchema,
-  type AnalysisInput,
   type AnalysisReport,
   type ReviewedSource,
 } from "@/lib/analysis-schema";
@@ -36,10 +32,10 @@ import mascot from "@/assets/mascot.png";
 import { isNeutralQuestion } from "@/lib/analysis-policy";
 
 export const Route = createFileRoute("/check")({
-  validateSearch: (search: Record<string, unknown>): { mode?: AnalysisInput["mode"] } => {
+  validateSearch: (search: Record<string, unknown>): { mode?: "text" | "link" } => {
     const mode = search["mode"];
 
-    if (mode === "text" || mode === "link" || mode === "image") {
+    if (mode === "text" || mode === "link") {
       return { mode };
     }
 
@@ -49,7 +45,7 @@ export const Route = createFileRoute("/check")({
     createPageMeta(
       "/check",
       "Перевірка інформації — SENSORA",
-      "Перевір тексти, посилання та зображення із SENSORA: отримай аналіз тверджень, ознак маніпуляцій і доступних джерел.",
+      "Перевір тексти та посилання із SENSORA: отримай аналіз тверджень, ознак маніпуляцій і доступних джерел.",
     ),
   component: CheckPage,
 });
@@ -57,7 +53,6 @@ export const Route = createFileRoute("/check")({
 const modes = [
   { id: "text", title: "Текст", icon: FileText },
   { id: "link", title: "Посилання", icon: Link2 },
-  { id: "image", title: "Зображення", icon: ImageIcon },
 ] as const;
 const verdicts = {
   supported: "Підтверджено джерелами",
@@ -183,11 +178,9 @@ function CheckPage() {
   const analyze = useServerFn(analyzeInformation);
   const { mode: initialMode } = Route.useSearch();
 
-  const [mode, setMode] = useState<AnalysisInput["mode"]>(initialMode ?? "text");
+  const [mode, setMode] = useState<"text" | "link">(initialMode ?? "text");
   const [text, setText] = useState("");
   const [url, setUrl] = useState("");
-  const [image, setImage] = useState("");
-  const [filename, setFilename] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [report, setReport] = useState<AnalysisReport | null>(null);
@@ -197,32 +190,7 @@ function CheckPage() {
   const selectedIntent =
     intent === "auto" ? (isNeutralQuestion(text) ? "question" : "material") : intent;
   const [submittedText, setSubmittedText] = useState("");
-  const [dragging, setDragging] = useState(false);
-  const fileInput = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLElement>(null);
-
-  async function selectFile(file: File | undefined) {
-    if (!file) return;
-    setError("");
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      setError("Обери JPG, PNG або WEBP.");
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      setError("Зображення завелике. Максимум — 5 МБ.");
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setImage(reader.result);
-        setFilename(file.name);
-        setReport(null);
-      }
-    };
-    reader.onerror = () => setError("Не вдалося прочитати файл. Обери його ще раз.");
-    reader.readAsDataURL(file);
-  }
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -230,7 +198,7 @@ function CheckPage() {
     const input = analysisInputSchema.safeParse({
       mode,
       ...(mode === "text" ? { depth, intent: selectedIntent } : {}),
-      content: mode === "text" ? text : mode === "link" ? url : image,
+      content: mode === "text" ? text : url,
     });
     if (!input.success) {
       setError(input.error.issues[0]?.message ?? "Додай матеріал для перевірки.");
@@ -243,7 +211,7 @@ function CheckPage() {
     try {
       const response = await analyze({ data: input.data });
       if (response.ok) {
-        setSubmittedText(input.data.mode === "text" ? input.data.content : "");
+        setSubmittedText(input.data.mode === "text" ? input.data.content : response.articleText ?? "");
         setReport(response.report);
         requestAnimationFrame(() =>
           resultRef.current?.scrollIntoView({
@@ -289,7 +257,7 @@ function CheckPage() {
         <ToolsNav />
         <section className="relative pb-6 pt-7 sm:pt-10">
           <div className="relative z-10 max-w-2xl">
-            <span className="inline-flex items-center gap-2 rounded-full bg-positive-soft px-4 py-2 text-xs font-semibold text-positive-foreground">
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#c4ef8c] px-4 py-2 text-xs font-semibold text-[#243a18]">
               <Sparkles className="h-4 w-4" /> Більше фактів — менше маніпуляцій
             </span>
             <h1 className="mt-5 max-w-xl font-display text-3xl font-bold leading-snug sm:text-4xl lg:text-5xl">
@@ -297,7 +265,7 @@ function CheckPage() {
               перевіряй, перш ніж <span className="text-gradient">поширити</span>
             </h1>
             <p className="mt-4 max-w-lg text-base leading-relaxed text-muted-foreground">
-              Новина, допис чи підозріле фото? Відділи факти від маніпуляцій.
+              Новина, допис чи підозріле посилання? Відділи факти від маніпуляцій.
             </p>
           </div>
           <img
@@ -405,71 +373,6 @@ function CheckPage() {
                   />
                 </>
               )}
-              {mode === "image" && (
-                <div
-                  onDragOver={(event) => {
-                    event.preventDefault();
-                    if (!busy) setDragging(true);
-                  }}
-                  onDragLeave={() => setDragging(false)}
-                  onDrop={(event) => {
-                    event.preventDefault();
-                    setDragging(false);
-                    if (!busy) void selectFile(event.dataTransfer.files[0]);
-                  }}
-                  className={`flex min-h-32 items-center justify-center rounded-2xl border border-dashed p-4 ${dragging ? "border-primary bg-secondary" : "border-input bg-background/60"}`}
-                >
-                  <input
-                    ref={fileInput}
-                    aria-label="Завантажити зображення"
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                    className="sr-only"
-                    disabled={busy}
-                    onChange={(event) => void selectFile(event.target.files?.[0])}
-                  />
-                  {image ? (
-                    <div className="flex w-full items-center gap-4">
-                      <img
-                        src={image}
-                        alt="Зображення для перевірки"
-                        className="h-24 w-24 rounded-lg object-contain"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <p className="break-all text-sm font-semibold">{filename}</p>
-                        <p className="mt-1 text-xs text-muted-foreground">Готове до перевірки</p>
-                      </div>
-                      <Button
-                        title="Прибрати зображення"
-                        aria-label="Прибрати зображення"
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        disabled={busy}
-                        onClick={() => {
-                          setImage("");
-                          setFilename("");
-                          if (fileInput.current) fileInput.current.value = "";
-                        }}
-                      >
-                        <X />
-                      </Button>
-                    </div>
-                  ) : (
-                    <div className="text-center">
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        disabled={busy}
-                        onClick={() => fileInput.current?.click()}
-                      >
-                        <Upload /> Обрати зображення
-                      </Button>
-                      <p className="mt-3 text-xs text-muted-foreground">JPG, PNG, WEBP · до 5 МБ</p>
-                    </div>
-                  )}
-                </div>
-              )}
             </div>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
               <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -478,12 +381,12 @@ function CheckPage() {
               <Button
                 type="submit"
                 disabled={
-                  busy || !(mode === "text" ? text.trim() : mode === "link" ? url.trim() : image)
+                  busy || !(mode === "text" ? text.trim() : url.trim())
                 }
-                className="h-12 w-full rounded-full bg-positive px-6 font-bold text-positive-foreground shadow-soft hover:bg-positive/80 sm:w-auto"
+                className="h-12 w-full rounded-full bg-[#c4ef8c] px-6 font-bold text-[#243a18] shadow-soft hover:bg-[#d6f6ae] disabled:opacity-70 sm:w-auto"
               >
                 {busy ? <LoaderCircle className="animate-spin" /> : <Sparkles />}
-                {busy ? "Перевіряємо…" : "Аналізувати"}
+                {busy ? "Шукаємо факти…" : "Запустити перевірку"}
                 {!busy && <ArrowRight />}
               </Button>
             </div>

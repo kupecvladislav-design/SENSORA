@@ -75,4 +75,4 @@ export type AnalysisReport = Omit<z.infer<typeof analysisOutputSchema>, "sourceR
 export function normalizeRisk(value: number | null) {
   return value === null ? null : Math.round(Math.min(100, Math.max(0, value)));
 }
-export type AnalysisResponse = { ok: true; report: AnalysisReport } | { ok: false; error: string };
+export type AnalysisResponse = { ok: true; report: AnalysisReport; articleText?: string } | { ok: false; error: string };

@@ -82,7 +82,7 @@ export function DepthPicker({
       </div>
       {!textMode && (
         <p className="mt-2 text-xs text-muted-foreground">
-          Для посилань та зображень доступна лише глибока перевірка.
+          Для посилань доступна лише глибока перевірка.
         </p>
       )}
     </fieldset>
@@ -340,7 +340,7 @@ export function ReportTools({ report, original }: { report: AnalysisReport; orig
               </>
             ) : (
               <p className="text-sm text-muted-foreground">
-                Підсвічування доступне для вставленого тексту.
+                Підсвічування доступне, коли отримано текст матеріалу.
               </p>
             )}
           </div>
