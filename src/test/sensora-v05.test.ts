@@ -13,6 +13,6 @@ describe('SENSORA v0.5',()=>{
  it('handles empty claims',()=>{expect(claimStats(report([])).available).toBe(false);});
  it('does not treat partial confirmation as full confirmation',()=>{expect(claimStats(report(['supported','unverified'])).verdict).toBe('unverified');});
  it('scores quiz',()=>{expect(quizResult([{correct:true},{correct:false},{correct:true}])).toEqual({correct:2,total:3,percent:67});});
- it('has 30 unique valid questions',()=>{expect(quizQuestions.length).toBe(30);expect(new Set(quizQuestions.map(q=>q.id)).size).toBe(30);for(const q of quizQuestions){expect(q.correct).toBeGreaterThanOrEqual(0);expect(q.correct).toBeLessThan(q.options.length);expect(q.why.length).toBeGreaterThan(0);}for(const l of ['easy','medium','hard'])expect(quizQuestions.filter(q=>q.level===l)).toHaveLength(10);});
+ it('has 42 unique valid questions',()=>{expect(quizQuestions.length).toBe(42);expect(new Set(quizQuestions.map(q=>q.id)).size).toBe(42);for(const q of quizQuestions){expect(q.correct).toBeGreaterThanOrEqual(0);expect(q.correct).toBeLessThan(q.options.length);expect(q.why.length).toBeGreaterThan(0);}for(const l of ['easy','medium','hard'])expect(quizQuestions.filter(q=>q.level===l)).toHaveLength(14);});
  it('shuffles without changing input',()=>{const a=[1,2,3];expect(shuffle(a,()=>0).sort()).toEqual(a);expect(a).toEqual([1,2,3]);});
 });
