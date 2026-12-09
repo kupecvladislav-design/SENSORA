@@ -11,6 +11,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  Puzzle,
   CircleAlert,
   ChevronDown,
   FileText,
@@ -438,6 +439,18 @@ function CheckPage() {
               </div>
             )}
           </form>
+          <div className="relative z-10 mt-4 flex max-w-3xl flex-col items-start justify-between gap-3 rounded-2xl border border-border bg-card/70 p-4 sm:flex-row sm:items-center sm:px-5">
+            <div className="flex items-start gap-3">
+              <Puzzle className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+              <div>
+                <p className="text-sm font-semibold">Перевіряйте тексти просто під час перегляду</p>
+                <p className="mt-0.5 text-xs text-muted-foreground">Спробуйте розширення Sensora для Google Chrome.</p>
+              </div>
+            </div>
+            <Button asChild variant="outline" className="w-full shrink-0 rounded-full sm:w-auto">
+              <Link to="/extension">Розширення для Chrome <ArrowRight /></Link>
+            </Button>
+          </div>
         </section>
 
         <section ref={resultRef} aria-live="polite" aria-busy={busy} className="scroll-mt-6 py-5">

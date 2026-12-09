@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutUsRouteImport } from './routes/about-us'
 import { Route as CheckRouteImport } from './routes/check'
 import { Route as ContactsRouteImport } from './routes/contacts'
+import { Route as ExtensionRouteImport } from './routes/extension'
 import { Route as FactLibraryRouteImport } from './routes/fact-library'
 import { Route as HistoryRouteImport } from './routes/history'
 import { Route as LearnRouteImport } from './routes/learn'
@@ -37,6 +38,11 @@ const CheckRoute = CheckRouteImport.update({
 const ContactsRoute = ContactsRouteImport.update({
   id: '/contacts',
   path: '/contacts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExtensionRoute = ExtensionRouteImport.update({
+  id: '/extension',
+  path: '/extension',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FactLibraryRoute = FactLibraryRouteImport.update({
@@ -70,6 +76,7 @@ export interface FileRoutesByFullPath {
   '/about-us': typeof AboutUsRoute
   '/check': typeof CheckRoute
   '/contacts': typeof ContactsRoute
+  '/extension': typeof ExtensionRoute
   '/fact-library': typeof FactLibraryRoute
   '/history': typeof HistoryRoute
   '/learn': typeof LearnRoute
@@ -81,6 +88,7 @@ export interface FileRoutesByTo {
   '/about-us': typeof AboutUsRoute
   '/check': typeof CheckRoute
   '/contacts': typeof ContactsRoute
+  '/extension': typeof ExtensionRoute
   '/fact-library': typeof FactLibraryRoute
   '/history': typeof HistoryRoute
   '/learn': typeof LearnRoute
@@ -93,6 +101,7 @@ export interface FileRoutesById {
   '/about-us': typeof AboutUsRoute
   '/check': typeof CheckRoute
   '/contacts': typeof ContactsRoute
+  '/extension': typeof ExtensionRoute
   '/fact-library': typeof FactLibraryRoute
   '/history': typeof HistoryRoute
   '/learn': typeof LearnRoute
@@ -106,6 +115,7 @@ export interface FileRouteTypes {
     | '/about-us'
     | '/check'
     | '/contacts'
+    | '/extension'
     | '/fact-library'
     | '/history'
     | '/learn'
@@ -117,6 +127,7 @@ export interface FileRouteTypes {
     | '/about-us'
     | '/check'
     | '/contacts'
+    | '/extension'
     | '/fact-library'
     | '/history'
     | '/learn'
@@ -128,6 +139,7 @@ export interface FileRouteTypes {
     | '/about-us'
     | '/check'
     | '/contacts'
+    | '/extension'
     | '/fact-library'
     | '/history'
     | '/learn'
@@ -140,6 +152,7 @@ export interface RootRouteChildren {
   AboutUsRoute: typeof AboutUsRoute
   CheckRoute: typeof CheckRoute
   ContactsRoute: typeof ContactsRoute
+  ExtensionRoute: typeof ExtensionRoute
   FactLibraryRoute: typeof FactLibraryRoute
   HistoryRoute: typeof HistoryRoute
   LearnRoute: typeof LearnRoute
@@ -175,6 +188,13 @@ declare module '@tanstack/react-router' {
       path: '/contacts'
       fullPath: '/contacts'
       preLoaderRoute: typeof ContactsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/extension': {
+      id: '/extension'
+      path: '/extension'
+      fullPath: '/extension'
+      preLoaderRoute: typeof ExtensionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/fact-library': {
@@ -220,6 +240,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutUsRoute: AboutUsRoute,
   CheckRoute: CheckRoute,
   ContactsRoute: ContactsRoute,
+  ExtensionRoute: ExtensionRoute,
   FactLibraryRoute: FactLibraryRoute,
   HistoryRoute: HistoryRoute,
   LearnRoute: LearnRoute,
