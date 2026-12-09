@@ -1,3 +1,4 @@
+import { AnalysisStages } from "@/components/analysis-stages";
 import { createPageMeta } from "@/lib/site-meta";
 import { SensoraResultStats } from "@/components/sensora-result-stats";
 import { ToolsNav, DepthPicker, ReportTools } from "@/components/factguard-tools";
@@ -9,7 +10,6 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   ArrowLeft,
   ArrowRight,
-  BrainCircuit,
   Check,
   CircleAlert,
   ChevronDown,
@@ -235,7 +235,9 @@ function CheckPage() {
     try {
       const response = await analyze({ data: input.data });
       if (response.ok) {
-        setSubmittedText(input.data.mode === "text" ? input.data.content : response.articleText ?? "");
+        setSubmittedText(
+          input.data.mode === "text" ? input.data.content : (response.articleText ?? ""),
+        );
         setReport(response.report);
         requestAnimationFrame(() =>
           resultRef.current?.scrollIntoView({
@@ -264,9 +266,6 @@ function CheckPage() {
           SENSORA
         </Link>
         <nav className="flex items-center gap-5 text-sm font-semibold">
-          <Link to="/check" className="hidden border-b-2 border-primary py-2 text-primary sm:block">
-            Перевірити
-          </Link>
           <ThemeToggle />
           <Button asChild variant="outline" className="glass rounded-full">
             <Link to="/">
@@ -404,9 +403,7 @@ function CheckPage() {
               </span>
               <Button
                 type="submit"
-                disabled={
-                  busy || !(mode === "text" ? text.trim() : url.trim())
-                }
+                disabled={busy || !(mode === "text" ? text.trim() : url.trim())}
                 className="h-12 w-full rounded-full bg-[#c4ef8c] px-6 font-bold text-[#243a18] shadow-soft hover:bg-[#d6f6ae] disabled:opacity-70 sm:w-auto"
               >
                 {busy ? <LoaderCircle className="animate-spin" /> : <Sparkles />}
@@ -415,26 +412,37 @@ function CheckPage() {
               </Button>
             </div>
             {error && (
-              <p
+              <div
                 role="alert"
-                className="mt-4 flex items-start gap-2 rounded-lg bg-destructive-soft p-3 text-sm text-destructive"
+                className="mt-4 rounded-xl border border-destructive/30 bg-destructive-soft p-4 text-sm text-destructive"
               >
-                <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />
-                {error}
-              </p>
+                <div className="flex items-start gap-2">
+                  <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>{error}</span>
+                </div>
+                {mode === "link" && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="mt-3 text-foreground"
+                    onClick={() => {
+                      setMode("text");
+                      setError("");
+                      setReport(null);
+                      requestAnimationFrame(() => document.getElementById("check-text")?.focus());
+                    }}
+                  >
+                    Перейти до тексту
+                  </Button>
+                )}
+              </div>
             )}
           </form>
         </section>
 
         <section ref={resultRef} aria-live="polite" aria-busy={busy} className="scroll-mt-6 py-5">
           {busy ? (
-            <div className="flex min-h-40 flex-col items-center justify-center gap-3 text-center">
-              <BrainCircuit className="h-9 w-9 animate-pulse text-primary" />
-              <h2 className="font-display text-lg font-bold">Шукаємо факти за словами</h2>
-              <p className="text-sm text-muted-foreground">
-                Аналізуємо матеріал і звіряємо доступні джерела…
-              </p>
-            </div>
+            <AnalysisStages quick={mode === "text" && depth === "quick"} link={mode === "link"} />
           ) : report ? (
             <div>
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
@@ -549,17 +557,6 @@ function CheckPage() {
           AI допомагає критично оцінити матеріал, але не замінює перевірку першоджерел.
         </p>
       </main>
-      <footer className="border-t border-border">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-5 text-xs text-muted-foreground">
-          <span className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-primary" />
-            SENSORA · Разом за правдиву інформацію
-          </span>
-          <Link to="/" className="hover:text-primary">
-            Про проєкт <span aria-hidden="true">↗</span>
-          </Link>
-        </div>
-      </footer>
     </div>
   );
 }

@@ -47,7 +47,7 @@ export async function runAnalysis(data: AnalysisInput): Promise<AnalysisResponse
     const articleUrl = data.mode === "link" ? data.content : null;
     if (articleUrl) {
       const article = await extractArticle(articleUrl);
-      if (!article) return { ok: false, error: "Не вдалося отримати текст статті. Встав текст вручну або спробуй інше посилання." };
+      if (!article) return { ok: false, error: "Не вдалося відкрити цю сторінку. Встав текст статті або спробуй інше посилання." };
       execution.providers.push("Tavily");
       articleText = article.text;
       data = { mode: "text", content: article.text, intent: "material", depth: "deep" };

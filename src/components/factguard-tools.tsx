@@ -18,23 +18,25 @@ const colors: Record<FactVerdict | "signal", string> = {
   unverified: "bg-slate-500/20 text-foreground",
   signal: "bg-amber-400/30 text-foreground",
 };
-export function ToolsNav() {
+export function ToolsNav({ hideCheck = false }: { hideCheck?: boolean } = {}) {
   return (
     <nav aria-label="Інструменти SENSORA" className="my-5 flex flex-wrap gap-2 text-sm">
       {[
-        ["/check", "Перевірка"],
+        ["/", "На головну"],
         ["/fact-library", "Бібліотека фактів"],
         ["/learn", "Тренажер"],
         ["/history", "Історія"],
-      ].map(([url, title]) => (
-        <a
-          key={url}
-          href={url}
-          className="rounded-full border border-border bg-background/70 px-4 py-2 font-medium hover:border-primary hover:text-primary"
-        >
-          {title}
-        </a>
-      ))}
+      ]
+        .filter(([url]) => !hideCheck || url !== "/")
+        .map(([url, title]) => (
+          <a
+            key={url}
+            href={url}
+            className={`rounded-full border px-4 py-2 font-medium transition ${url === "/" ? "border-primary bg-primary text-primary-foreground hover:opacity-85" : "border-border bg-background/70 hover:border-primary hover:text-primary"}`}
+          >
+            {title}
+          </a>
+        ))}
     </nav>
   );
 }

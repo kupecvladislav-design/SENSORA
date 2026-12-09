@@ -10,19 +10,33 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutUsRouteImport } from './routes/about-us'
 import { Route as CheckRouteImport } from './routes/check'
+import { Route as ContactsRouteImport } from './routes/contacts'
 import { Route as FactLibraryRouteImport } from './routes/fact-library'
 import { Route as HistoryRouteImport } from './routes/history'
 import { Route as LearnRouteImport } from './routes/learn'
+import { Route as MethodologyRouteImport } from './routes/methodology'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AboutUsRoute = AboutUsRouteImport.update({
+  id: '/about-us',
+  path: '/about-us',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CheckRoute = CheckRouteImport.update({
   id: '/check',
   path: '/check',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactsRoute = ContactsRouteImport.update({
+  id: '/contacts',
+  path: '/contacts',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FactLibraryRoute = FactLibraryRouteImport.update({
@@ -40,43 +54,97 @@ const LearnRoute = LearnRouteImport.update({
   path: '/learn',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MethodologyRoute = MethodologyRouteImport.update({
+  id: '/methodology',
+  path: '/methodology',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about-us': typeof AboutUsRoute
   '/check': typeof CheckRoute
+  '/contacts': typeof ContactsRoute
   '/fact-library': typeof FactLibraryRoute
   '/history': typeof HistoryRoute
   '/learn': typeof LearnRoute
+  '/methodology': typeof MethodologyRoute
+  '/privacy': typeof PrivacyRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about-us': typeof AboutUsRoute
   '/check': typeof CheckRoute
+  '/contacts': typeof ContactsRoute
   '/fact-library': typeof FactLibraryRoute
   '/history': typeof HistoryRoute
   '/learn': typeof LearnRoute
+  '/methodology': typeof MethodologyRoute
+  '/privacy': typeof PrivacyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about-us': typeof AboutUsRoute
   '/check': typeof CheckRoute
+  '/contacts': typeof ContactsRoute
   '/fact-library': typeof FactLibraryRoute
   '/history': typeof HistoryRoute
   '/learn': typeof LearnRoute
+  '/methodology': typeof MethodologyRoute
+  '/privacy': typeof PrivacyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/check' | '/fact-library' | '/history' | '/learn'
+  fullPaths:
+    | '/'
+    | '/about-us'
+    | '/check'
+    | '/contacts'
+    | '/fact-library'
+    | '/history'
+    | '/learn'
+    | '/methodology'
+    | '/privacy'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/check' | '/fact-library' | '/history' | '/learn'
-  id: '__root__' | '/' | '/check' | '/fact-library' | '/history' | '/learn'
+  to:
+    | '/'
+    | '/about-us'
+    | '/check'
+    | '/contacts'
+    | '/fact-library'
+    | '/history'
+    | '/learn'
+    | '/methodology'
+    | '/privacy'
+  id:
+    | '__root__'
+    | '/'
+    | '/about-us'
+    | '/check'
+    | '/contacts'
+    | '/fact-library'
+    | '/history'
+    | '/learn'
+    | '/methodology'
+    | '/privacy'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutUsRoute: typeof AboutUsRoute
   CheckRoute: typeof CheckRoute
+  ContactsRoute: typeof ContactsRoute
   FactLibraryRoute: typeof FactLibraryRoute
   HistoryRoute: typeof HistoryRoute
   LearnRoute: typeof LearnRoute
+  MethodologyRoute: typeof MethodologyRoute
+  PrivacyRoute: typeof PrivacyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -88,11 +156,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/about-us': {
+      id: '/about-us'
+      path: '/about-us'
+      fullPath: '/about-us'
+      preLoaderRoute: typeof AboutUsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/check': {
       id: '/check'
       path: '/check'
       fullPath: '/check'
       preLoaderRoute: typeof CheckRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contacts': {
+      id: '/contacts'
+      path: '/contacts'
+      fullPath: '/contacts'
+      preLoaderRoute: typeof ContactsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/fact-library': {
@@ -116,15 +198,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LearnRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/methodology': {
+      id: '/methodology'
+      path: '/methodology'
+      fullPath: '/methodology'
+      preLoaderRoute: typeof MethodologyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutUsRoute: AboutUsRoute,
   CheckRoute: CheckRoute,
+  ContactsRoute: ContactsRoute,
   FactLibraryRoute: FactLibraryRoute,
   HistoryRoute: HistoryRoute,
   LearnRoute: LearnRoute,
+  MethodologyRoute: MethodologyRoute,
+  PrivacyRoute: PrivacyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

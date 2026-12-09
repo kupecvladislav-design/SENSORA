@@ -5,7 +5,6 @@ import {
   ArrowRight,
   BrainCircuit,
   FileText,
-  Heart,
   Link2,
   Search,
   ShieldCheck,
@@ -56,7 +55,7 @@ function Index() {
         <a href="#" className="flex items-center gap-2 font-display text-xl font-bold">
           <img src={mascot} alt="" width={40} height={40} className="h-10 w-10" /> SENSORA
         </a>
-        <nav className="hidden gap-8 text-sm font-medium md:flex">
+        <nav className="hidden flex-wrap gap-5 text-sm font-medium lg:flex">
           <a href="#about" className="hover:text-primary">
             Про проєкт
           </a>
@@ -66,26 +65,26 @@ function Index() {
           <a href="#mission" className="hover:text-primary">
             Місія
           </a>
+          <a href="/about-us" className="hover:text-primary">Про нас</a>
         </nav>
         <div className="flex items-center gap-3">
-          <ThemeToggle />
+          <a href="/about-us" className="text-sm font-semibold lg:hidden">Про нас</a><ThemeToggle />
         </div>
       </header>
 
       <main className="mx-auto max-w-6xl px-5">
-        <ToolsNav />
-        <section className="grid items-center gap-8 py-10 lg:grid-cols-[1.1fr_1fr]">
+        <ToolsNav hideCheck />
+        <section className="grid items-center gap-8 py-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
           <div>
             <span className="glass inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm">
               <Sparkles className="h-4 w-4 text-primary" /> AI-платформа для перевірки інформації
             </span>
-            <h1 className="mt-6 font-display text-4xl font-bold leading-tight md:text-6xl">
+            <h1 className="mt-6 min-w-0 break-words font-display text-[clamp(1.8rem,4vw,3.6rem)] font-bold leading-[1.3]">
               SENSORA — перевіряй інформацію, а не вір{" "}
               <span className="text-gradient italic">на слово</span>
             </h1>
             <p className="mt-6 max-w-lg text-lg text-muted-foreground">
-              Ми створюємо сервіс, який обробляє новини, тексти та посилання і показує: це фейк чи
-              правда, та наскільки матеріал маніпулятивний.
+              Перевіряй новини, тексти та посилання: знаходь докази, розпізнавай маніпуляції та дізнавайся, яких фактів бракує.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <a
@@ -99,8 +98,9 @@ function Index() {
                 Як це працює →
               </a>
             </div>
+            <Link to="/check" className="mt-5 flex w-full max-w-lg items-center gap-3 rounded-2xl bg-[#c4ef8c] p-4 font-bold text-[#243a18] shadow-soft transition hover:bg-[#d6f6ae] sm:p-5"><Search className="h-6 w-6 shrink-0"/><span className="min-w-0 flex-1">Перевірити інформацію<span className="mt-1 block text-sm font-normal">Запусти аналіз тексту або посилання</span></span><ArrowRight className="h-5 w-5 shrink-0"/></Link>
           </div>
-          <div className="relative mx-auto w-full max-w-md">
+          <div className="relative mx-auto w-full max-w-[36rem] lg:-mt-8">
             <div className="absolute inset-8 rounded-full bg-primary/20 blur-3xl" />
             <img
               src={mascot}
@@ -153,21 +153,7 @@ function Index() {
               </div>
             ))}
           </div>
-          <div className="glass mt-6 grid items-center gap-6 rounded-3xl p-7 md:grid-cols-[auto_1fr]">
-            <div className="text-center">
-              <p className="font-display text-6xl font-bold text-gradient">72%</p>
-              <p className="text-sm font-semibold text-destructive">Високий ризик</p>
-            </div>
-            <div>
-              <p className="flex items-center gap-2 font-bold">
-                <BrainCircuit className="h-5 w-5 text-primary" /> Приклад результату
-              </p>
-              <p className="mt-2 text-muted-foreground">
-                «У тексті виявлено емоційний тиск, відсутність першоджерел і узагальнення.
-                Ймовірність маніпуляції — висока». Саме так виглядатиме пояснення SENSORA.
-              </p>
-            </div>
-          </div>
+          <div className="glass mt-6 rounded-3xl p-5 sm:p-7"><p className="flex items-center gap-2 font-bold"><BrainCircuit className="h-5 w-5 text-primary"/> Приклад результату <span className="rounded-full bg-secondary px-2 py-1 text-xs">Демо</span></p><div className="mt-5 grid gap-3 sm:grid-cols-3">{[{label:"Маніпулятивні ознаки",value:62,color:"#8b75f5"},{label:"Підтверджено",value:60,color:"#22b985"},{label:"Спростовано",value:20,color:"#ef6262"}].map(x=><div key={x.label} className="rounded-2xl border border-border p-3 text-center"><p className="text-3xl font-bold" style={{color:x.color}}>{x.value}%</p><p className="mt-1 text-sm">{x.label}</p></div>)}</div><div className="mt-4 flex h-3 overflow-hidden rounded-full" aria-label="Розподіл п’яти тверджень"><div className="w-[60%] bg-[#22b985]"/><div className="w-[20%] bg-[#ef6262]"/><div className="w-[20%] bg-[#9292a8]"/></div><p className="mt-2 text-sm text-muted-foreground">5 тверджень: 3 підтверджено, 1 спростовано, 1 без достатніх доказів. Суперечливих — 0.</p><p className="mt-3 text-sm">Глибока перевірка · Groq, Tavily, Gemini. Умовний приклад, не реальний AI-звіт. Маніпулятивність не є ймовірністю неправди.</p></div>
         </section>
 
         <section id="mission" className="grid gap-6 py-14 lg:grid-cols-[1fr_1.2fr]">
@@ -214,22 +200,7 @@ function Index() {
         </section>
       </main>
 
-      <footer className="glass mt-6 rounded-none border-x-0 border-b-0">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 py-6 text-sm md:flex-row">
-          <div className="flex flex-wrap items-center gap-6 text-muted-foreground">
-            <span className="flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-primary" /> Достовірність
-            </span>
-            <span className="flex items-center gap-2">
-              <Zap className="h-4 w-4 text-primary" /> Сучасні AI-технології
-            </span>
-            <span className="flex items-center gap-2">
-              <Heart className="h-4 w-4 text-primary" /> Свідоме суспільство
-            </span>
-          </div>
-          <span className="font-display italic text-gradient">Будь обізнаним. Перевіряй.</span>
-        </div>
-      </footer>
+      
     </div>
   );
 }
