@@ -49,16 +49,27 @@ export async function extractArticle(url: string): Promise<{ text: string } | nu
   try {
     const parsed = new URL(url);
     if (parsed.protocol !== "https:" || parsed.username || parsed.password || parsed.port || !parsed.hostname.includes(".") || /^(?:localhost|.*\.(?:local|internal|localhost))$/i.test(parsed.hostname) || /^[0-9.]+$/.test(parsed.hostname) || parsed.hostname.includes(":")) return null;
-    const response = await providerFetch("Tavily", "extract", "https://api.tavily.com/extract", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + apiKey },
-      signal: AbortSignal.timeout(20000),
-      body: JSON.stringify({ urls: [url], extract_depth: "basic", format: "text", include_images: false }),
-    });
-    if (!response.ok) return null;
-    const result = (await response.json()) as { results?: { raw_content?: unknown }[] };
-    const raw = result.results?.[0]?.raw_content;
-    if (typeof raw !== "string" || raw.trim().length < 100) return null;
-    return { text: raw.trim().slice(0, 12000) };
+    // One bounded retry for transient upstream errors only. No direct URL fetch.
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const response = await providerFetch("Tavily", "extract", "https://api.tavily.com/extract", {
+          method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + apiKey },
+          signal: AbortSignal.timeout(10000),
+          body: JSON.stringify({ urls: [url], extract_depth: "basic", format: "text", include_images: false }),
+        });
+        if (!response.ok) {
+          if (attempt === 0 && [408, 500, 502, 503, 504].includes(response.status)) { await new Promise(r=>setTimeout(r,400)); continue; }
+          return null;
+        }
+        const result = (await response.json()) as { results?: { raw_content?: unknown }[] };
+        const raw = result.results?.[0]?.raw_content;
+        if (typeof raw !== "string" || raw.trim().length < 100) return null;
+        return { text: raw.trim().slice(0,12000) };
+      } catch (error) {
+        if (attempt === 0 && error instanceof Error && /timeout|abort|fetch/i.test(error.name + " " + error.message)) { await new Promise(r=>setTimeout(r,400)); continue; }
+        return null;
+      }
+    }
+    return null;
   } catch { return null; }
 }
