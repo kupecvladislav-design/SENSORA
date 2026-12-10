@@ -65,9 +65,11 @@ function Index() {
             Місія
           </a>
           <a href="/about-us" className="hover:text-primary">Про нас</a>
-          <Link to="/fact-library" className="hover:text-primary">Бібліотека фактів</Link>
-          <Link to="/learn" className="hover:text-primary">Тренажер</Link>
-          <Link to="/history" className="hover:text-primary">Історія</Link>
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-2xl border border-primary/50 bg-transparent px-3 py-2 dark:border-white/70 lg:gap-x-5">
+            <Link to="/fact-library" className="hover:text-primary">Бібліотека фактів</Link>
+            <Link to="/learn" className="hover:text-primary">Тренажер</Link>
+            <Link to="/history" className="hover:text-primary">Історія</Link>
+          </div>
         </nav>
         <div className="flex items-center gap-3">
           <ThemeToggle />
@@ -86,19 +88,19 @@ function Index() {
             <p className="mt-6 max-w-lg text-lg text-muted-foreground">
               Перевіряй новини, тексти та посилання: знаходь докази, розпізнавай маніпуляції та дізнавайся, яких фактів бракує.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-4">
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
               <a
                 href="#about"
-                className="bg-cta inline-flex items-center gap-2 rounded-full px-7 py-3.5 font-semibold text-primary-foreground shadow-soft transition hover:scale-[1.03]"
+                className="inline-flex items-center gap-2 rounded-md py-2 font-semibold transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <Search className="h-5 w-5" /> Дізнатися про проєкт{" "}
                 <ArrowRight className="h-4 w-4" />
               </a>
-              <a href="#how" className="bg-cta inline-flex items-center gap-2 rounded-full px-7 py-3.5 font-semibold text-primary-foreground shadow-soft transition hover:scale-[1.03]">
+              <a href="#how" className="inline-flex items-center gap-2 rounded-md py-2 font-semibold transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <Search className="h-5 w-5" /> Як це працює <ArrowRight className="h-4 w-4" />
               </a>
             </div>
-            <Link to="/check" className="bg-cta mt-5 inline-flex items-center gap-2 rounded-full px-7 py-3.5 font-semibold text-primary-foreground shadow-soft transition hover:scale-[1.03]"><Search className="h-5 w-5"/>Перевірити інформацію<ArrowRight className="h-4 w-4"/></Link>
+            <Link to="/check" className="mt-5 inline-flex items-center rounded-full border border-primary px-7 py-3.5 font-semibold text-primary shadow-soft transition hover:bg-primary/10 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-white">Перевірити інформацію</Link>
           </div>
           <div className="relative mx-auto w-full max-w-[36rem] lg:-mt-8">
             <div className="absolute inset-8 rounded-full bg-primary/20 blur-3xl" />
@@ -182,15 +184,15 @@ function Index() {
 
         <section id="join" className="py-14">
           <div className="bg-cta rounded-[2rem] p-10 text-center text-primary-foreground shadow-soft md:p-14">
-            <h2 className="font-display text-3xl font-bold md:text-4xl">
+            <h2 className="font-display text-3xl font-bold md:text-4xl dark:text-white">
               Час перевірити, а не повірити
             </h2>
-            <p className="mx-auto mt-4 max-w-xl opacity-90">
+            <p className="mx-auto mt-4 max-w-xl opacity-90 dark:text-white">
               Маєш підозрілу новину, пост чи посилання? Дізнайся, що за ними стоїть.
             </p>
             <Button
               asChild
-              className="mt-8 h-auto rounded-full bg-background px-7 py-3.5 font-semibold text-primary hover:bg-secondary"
+              className="mt-8 h-auto rounded-full bg-white px-7 py-3.5 font-semibold text-primary shadow transition hover:bg-white/90 active:scale-[0.98]"
             >
               <Link to="/check">
                 <Search className="h-5 w-5" /> Затестити SENSORA <ArrowRight className="h-4 w-4" />
