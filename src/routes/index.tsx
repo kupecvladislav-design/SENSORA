@@ -1,5 +1,4 @@
 import { createPageMeta } from "@/lib/site-meta";
-import { ToolsNav } from "@/components/factguard-tools";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -51,11 +50,11 @@ const values = [
 function Index() {
   return (
     <div className="min-h-screen bg-page font-sans text-foreground">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-6">
+      <header className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-6">
         <a href="#" className="flex items-center gap-2 font-display text-xl font-bold">
           <img src={mascot} alt="" width={40} height={40} className="h-10 w-10" /> SENSORA
         </a>
-        <nav className="hidden flex-wrap gap-5 text-sm font-medium lg:flex">
+        <nav aria-label="Головна навігація" className="order-3 flex w-full flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-medium sm:order-none sm:w-auto sm:flex-1 sm:justify-end sm:text-sm lg:gap-x-5">
           <a href="#about" className="hover:text-primary">
             Про проєкт
           </a>
@@ -66,22 +65,23 @@ function Index() {
             Місія
           </a>
           <a href="/about-us" className="hover:text-primary">Про нас</a>
+          <Link to="/fact-library" className="hover:text-primary">Бібліотека фактів</Link>
+          <Link to="/learn" className="hover:text-primary">Тренажер</Link>
+          <Link to="/history" className="hover:text-primary">Історія</Link>
         </nav>
         <div className="flex items-center gap-3">
-          <a href="/about-us" className="text-sm font-semibold lg:hidden">Про нас</a><ThemeToggle />
+          <ThemeToggle />
         </div>
       </header>
 
       <main className="mx-auto max-w-6xl px-5">
-        <ToolsNav hideCheck />
         <section className="grid items-center gap-8 py-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
           <div>
             <span className="glass inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm">
               <Sparkles className="h-4 w-4 text-primary" /> AI-платформа для перевірки інформації
             </span>
             <h1 className="mt-6 min-w-0 break-words font-display text-[clamp(1.8rem,4vw,3.6rem)] font-bold leading-[1.3]">
-              SENSORA — перевіряй інформацію, а не вір{" "}
-              <span className="text-gradient italic">на слово</span>
+              <span className="text-gradient">SENSORA</span> — перевіряй інформацію, а не вір на слово
             </h1>
             <p className="mt-6 max-w-lg text-lg text-muted-foreground">
               Перевіряй новини, тексти та посилання: знаходь докази, розпізнавай маніпуляції та дізнавайся, яких фактів бракує.
@@ -94,11 +94,11 @@ function Index() {
                 <Search className="h-5 w-5" /> Дізнатися про проєкт{" "}
                 <ArrowRight className="h-4 w-4" />
               </a>
-              <a href="#how" className="font-semibold hover:text-primary">
-                Як це працює →
+              <a href="#how" className="bg-cta inline-flex items-center gap-2 rounded-full px-7 py-3.5 font-semibold text-primary-foreground shadow-soft transition hover:scale-[1.03]">
+                <Search className="h-5 w-5" /> Як це працює <ArrowRight className="h-4 w-4" />
               </a>
             </div>
-            <Link to="/check" className="mt-5 flex w-full max-w-lg items-center gap-3 rounded-2xl bg-[#c4ef8c] p-4 font-bold text-[#243a18] shadow-soft transition hover:bg-[#d6f6ae] sm:p-5"><Search className="h-6 w-6 shrink-0"/><span className="min-w-0 flex-1">Перевірити інформацію<span className="mt-1 block text-sm font-normal">Запусти аналіз тексту або посилання</span></span><ArrowRight className="h-5 w-5 shrink-0"/></Link>
+            <Link to="/check" className="bg-cta mt-5 inline-flex items-center gap-2 rounded-full px-7 py-3.5 font-semibold text-primary-foreground shadow-soft transition hover:scale-[1.03]"><Search className="h-5 w-5"/>Перевірити інформацію<ArrowRight className="h-4 w-4"/></Link>
           </div>
           <div className="relative mx-auto w-full max-w-[36rem] lg:-mt-8">
             <div className="absolute inset-8 rounded-full bg-primary/20 blur-3xl" />
@@ -147,7 +147,7 @@ function Index() {
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map((s, i) => (
               <div key={s.t} className="glass relative rounded-3xl p-6">
-                <span className="font-display text-5xl font-bold text-primary/25">0{i + 1}</span>
+                <span className="font-display text-5xl font-bold text-primary">0{i + 1}</span>
                 <h3 className="mt-2 text-lg font-bold">{s.t}</h3>
                 <p className="mt-1 text-sm text-muted-foreground">{s.d}</p>
               </div>

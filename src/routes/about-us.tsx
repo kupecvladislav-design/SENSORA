@@ -14,7 +14,7 @@ function Page(){return <FactGuardPage title="Про нас" subtitle="Люди �
  <section className="glass rounded-3xl p-5 sm:p-8 space-y-4">
  <p className="leading-relaxed">Ми студенти першого курсу INTITA University, і SENSORA — наш спільний проєкт. Інформації довкола щодня більшає, а розібратися, чому можна вірити, стає дедалі складніше. Тому ми створили AI-сервіс, з яким кожен може швидко перевірити факти та розпізнати ознаки маніпуляцій.</p>
  <p className="leading-relaxed">Проєкт ще в розробці, тому нам дуже важлива твоя думка. Протестуй SENSORA і залиш відгук: що варто додати і які помилки ти помітив(-ла) 💜</p>
- <a href="https://forms.gle/tWaA2EXMfR5G63LAA" target="_blank" rel="noopener noreferrer" className="inline-flex rounded-full bg-[#c4ef8c] px-6 py-3 font-bold text-[#243a18] hover:bg-[#d6f6ae]">Залишити відгук ↗</a>
+ <a href="https://forms.gle/tWaA2EXMfR5G63LAA" target="_blank" rel="noopener noreferrer" className="inline-flex rounded-full bg-primary px-6 py-3 font-bold text-primary-foreground transition-colors hover:bg-primary/90">Залишити відгук ↗</a>
  </section>
  <section className="mt-10" aria-labelledby="team-title"><h2 id="team-title" className="font-display text-2xl font-bold">Команда</h2>
  <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6">

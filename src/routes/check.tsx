@@ -281,7 +281,7 @@ function CheckPage() {
         <ToolsNav />
         <section className="relative pb-6 pt-7 sm:pt-10">
           <div className="relative z-10 max-w-2xl">
-            <span className="inline-flex items-center gap-2 rounded-full bg-[#c4ef8c] px-4 py-2 text-xs font-semibold text-[#243a18]">
+            <span className="inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-4 py-2 text-xs font-semibold text-foreground">
               <Sparkles className="h-4 w-4" /> Більше фактів — менше маніпуляцій
             </span>
             <h1 className="mt-5 max-w-xl font-display text-3xl font-bold leading-snug sm:text-4xl lg:text-5xl">
@@ -405,7 +405,7 @@ function CheckPage() {
               <Button
                 type="submit"
                 disabled={busy || !(mode === "text" ? text.trim() : url.trim())}
-                className="h-12 w-full rounded-full bg-[#c4ef8c] px-6 font-bold text-[#243a18] shadow-soft hover:bg-[#d6f6ae] disabled:opacity-70 sm:w-auto"
+                className="h-12 w-full rounded-full bg-primary px-6 font-bold text-primary-foreground shadow-soft transition-colors hover:bg-primary/90 disabled:opacity-70 sm:w-auto"
               >
                 {busy ? <LoaderCircle className="animate-spin" /> : <Sparkles />}
                 {busy ? "Шукаємо факти…" : "Запустити перевірку"}
@@ -556,15 +556,7 @@ function CheckPage() {
                 onToggleIrrelevant={() => setShowIrrelevantSources((value) => !value)}
               />
             </div>
-          ) : (
-            <div className="flex flex-col items-center justify-center gap-3 border-y border-border py-10 text-center">
-              <Search className="h-8 w-8 text-primary/60" />
-              <h2 className="font-display text-xl font-bold">Що перевіримо сьогодні?</h2>
-              <p className="max-w-lg text-sm text-muted-foreground">
-                Не все, що звучить переконливо, є правдою.
-              </p>
-            </div>
-          )}
+          ) : null}
         </section>
         <p className="pt-6 text-center text-xs leading-relaxed text-muted-foreground">
           AI допомагає критично оцінити матеріал, але не замінює перевірку першоджерел.
