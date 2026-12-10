@@ -65,10 +65,10 @@ function Index() {
             Місія
           </a>
           <a href="/about-us" className="hover:text-primary">Про нас</a>
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-2xl border border-primary/50 bg-transparent px-3 py-2 dark:border-white/70 lg:gap-x-5">
-            <Link to="/fact-library" className="hover:text-primary">Бібліотека фактів</Link>
-            <Link to="/learn" className="hover:text-primary">Тренажер</Link>
-            <Link to="/history" className="hover:text-primary">Історія</Link>
+          <div className="flex flex-nowrap items-center gap-2">
+            <Link to="/fact-library" className="rounded-lg border border-primary/50 bg-transparent px-2 py-1.5 transition-colors hover:text-primary sm:px-3 dark:border-white/70">Бібліотека фактів</Link>
+            <Link to="/learn" className="rounded-lg border border-primary/50 bg-transparent px-2 py-1.5 transition-colors hover:text-primary sm:px-3 dark:border-white/70">Тренажер</Link>
+            <Link to="/history" className="rounded-lg border border-primary/50 bg-transparent px-2 py-1.5 transition-colors hover:text-primary sm:px-3 dark:border-white/70">Історія</Link>
           </div>
         </nav>
         <div className="flex items-center gap-3">
@@ -100,7 +100,7 @@ function Index() {
                 <Search className="h-5 w-5" /> Як це працює <ArrowRight className="h-4 w-4" />
               </a>
             </div>
-            <Link to="/check" className="mt-5 inline-flex items-center rounded-full border border-primary px-7 py-3.5 font-semibold text-primary shadow-soft transition hover:bg-primary/10 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-white">Перевірити інформацію</Link>
+            <Link to="/check" className="bg-gradient-text mt-5 inline-flex items-center justify-center rounded-full px-8 py-3.5 text-center font-semibold text-white shadow-soft transition hover:brightness-110 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Перевірити інформацію</Link>
           </div>
           <div className="relative mx-auto w-full max-w-[36rem] lg:-mt-8">
             <div className="absolute inset-8 rounded-full bg-primary/20 blur-3xl" />
